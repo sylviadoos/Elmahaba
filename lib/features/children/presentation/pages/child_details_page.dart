@@ -9,11 +9,9 @@ import 'package:intl/intl.dart';
 import 'package:al_mahhaba_school/config/di/injectable_config.dart';
 import 'package:al_mahhaba_school/config/theme/app_colors.dart';
 import 'package:al_mahhaba_school/core/constants/app_assets.dart';
-import 'package:al_mahhaba_school/core/error/app_exception.dart';
 import 'package:al_mahhaba_school/core/extensions/context_extensions.dart';
 import 'package:al_mahhaba_school/core/widgets/app_loading.dart';
 import 'package:al_mahhaba_school/core/widgets/state_message.dart';
-import 'package:al_mahhaba_school/features/auth/presentation/extensions/log_out.dart';
 import 'package:al_mahhaba_school/features/children/domain/entities/child_details_entity.dart';
 import 'package:al_mahhaba_school/features/children/domain/entities/child_entity.dart';
 import 'package:al_mahhaba_school/features/children/domain/entities/child_parent_entity.dart';
@@ -59,43 +57,30 @@ class _ChildDetailsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<ChildDetailsViewModel, ChildDetailsState>(
-      // Signed out meanwhile: back to Log in.
-      listenWhen: (previous, current) =>
-          previous.details.state != current.details.state &&
-          current.details.exception is UnauthorizedException,
-      listener: (context, state) {
-        context.showSnackBar(
-          state.details.exception!.localizedMessage(context),
-          isError: true,
-        );
-        context.logOut();
-      },
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light,
-        child: Scaffold(
-          body: BlocBuilder<ChildDetailsViewModel, ChildDetailsState>(
-            builder: (context, state) {
-              final details = state.details.data;
+    // Signed out meanwhile: `SessionEndedGate` says why, over every page.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        body: BlocBuilder<ChildDetailsViewModel, ChildDetailsState>(
+          builder: (context, state) {
+            final details = state.details.data;
 
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ChildDetailsHeader(child: details?.child ?? preview),
-                  Expanded(
-                    child: details == null
-                        ? _loadingOrError(context, state)
-                        : RefreshIndicator(
-                            color: AppColors.mahabbahRed,
-                            onRefresh: () async =>
-                                _load(context, refresh: true),
-                            child: _content(context, details),
-                          ),
-                  ),
-                ],
-              );
-            },
-          ),
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ChildDetailsHeader(child: details?.child ?? preview),
+                Expanded(
+                  child: details == null
+                      ? _loadingOrError(context, state)
+                      : RefreshIndicator(
+                          color: AppColors.mahabbahRed,
+                          onRefresh: () async => _load(context, refresh: true),
+                          child: _content(context, details),
+                        ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

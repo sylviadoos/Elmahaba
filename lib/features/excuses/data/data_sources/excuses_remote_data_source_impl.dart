@@ -10,9 +10,11 @@ import 'package:al_mahhaba_school/core/network/api_keys.dart';
 import 'package:al_mahhaba_school/core/network/api_names.dart';
 import 'package:al_mahhaba_school/core/network/api_service.dart';
 import 'package:al_mahhaba_school/core/network/multipart_files.dart';
+import 'package:al_mahhaba_school/core/utils/json_values.dart';
 import 'package:al_mahhaba_school/features/excuses/data/data_sources/excuses_remote_data_source.dart';
 import 'package:al_mahhaba_school/features/excuses/data/models/excusable_absences_model.dart';
 import 'package:al_mahhaba_school/features/excuses/data/models/excuse_details_model.dart';
+import 'package:al_mahhaba_school/features/excuses/data/models/excuse_type_model.dart';
 import 'package:al_mahhaba_school/features/excuses/data/models/new_excuse_model.dart';
 import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_document_entity.dart';
 
@@ -46,6 +48,21 @@ class ExcusesRemoteDataSourceImpl implements ExcusesRemoteDataSource {
     return ExcusableAbsencesModel.fromJson(
       json[ApiKeys.data] as Map<String, dynamic>,
     );
+  }
+
+  @override
+  Future<List<ExcuseTypeModel>> getExcuseTypes() async {
+    // { "status": "success", "data": { "excuse_types": [ { "id": 1,
+    //   "name": "Illness", "name_en": "Illness", "name_ar": "مرض" } ] } }
+    final json =
+        await _api.get(ApiEndpoints.excuseTypes) as Map<String, dynamic>;
+    final data = json[ApiKeys.data];
+    return [
+      for (final type in jsonObjects(
+        data is Map<String, dynamic> ? data['excuse_types'] : null,
+      ))
+        ExcuseTypeModel.fromJson(type),
+    ];
   }
 
   @override

@@ -18,7 +18,6 @@ import 'package:al_mahhaba_school/core/widgets/app_button.dart';
 import 'package:al_mahhaba_school/core/widgets/app_loading.dart';
 import 'package:al_mahhaba_school/core/widgets/red_header.dart';
 import 'package:al_mahhaba_school/core/widgets/state_message.dart';
-import 'package:al_mahhaba_school/features/auth/presentation/extensions/log_out.dart';
 import 'package:al_mahhaba_school/features/chat/domain/entities/chat_attachment_entity.dart';
 import 'package:al_mahhaba_school/features/chat/presentation/extensions/chat_attachment_kind.dart';
 import 'package:al_mahhaba_school/features/chat/presentation/extensions/chat_file_opener.dart';
@@ -150,10 +149,10 @@ class _ExcuseDetailsViewState extends State<_ExcuseDetailsView> {
     }
     final exception = adding.exception;
     if (adding.state != StateType.error || exception == null) return;
+    // Signed out: `SessionEndedGate` says why, over every page.
+    if (exception is UnauthorizedException) return;
     context.showSnackBar(exception.localizedMessage(context), isError: true);
-    if (exception is UnauthorizedException) {
-      context.logOut();
-    } else if (exception case ServerException(
+    if (exception case ServerException(
       code: ExcusesErrorCodes.notAwaitingDocuments,
     )) {
       // The school moved on meanwhile: show where it stands now.
@@ -186,19 +185,8 @@ class _ExcuseDetailsViewState extends State<_ExcuseDetailsView> {
 
     return MultiBlocListener(
       listeners: [
-        // Signed out meanwhile: back to Log in.
-        BlocListener<ExcuseDetailsViewModel, ExcuseDetailsState>(
-          listenWhen: (previous, current) =>
-              previous.details.state != current.details.state &&
-              current.details.exception is UnauthorizedException,
-          listener: (context, state) {
-            context.showSnackBar(
-              state.details.exception!.localizedMessage(context),
-              isError: true,
-            );
-            context.logOut();
-          },
-        ),
+        // Signed out meanwhile: `SessionEndedGate` says why, over every
+        // page.
         BlocListener<ExcuseDetailsViewModel, ExcuseDetailsState>(
           listenWhen: (previous, current) =>
               previous.adding.state != current.adding.state,

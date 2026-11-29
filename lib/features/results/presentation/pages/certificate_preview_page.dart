@@ -60,7 +60,15 @@ class CertificatePreviewPage extends StatelessWidget {
             ),
             Expanded(
               child: PdfPreview(
-                build: (_) async => file.bytes,
+                build: (_) async {
+                  // TEMP: to find where the preview gets stuck.
+                  debugPrint('TEMP Certificate: preview asked for the pages');
+                  return file.bytes;
+                },
+                onError: (context, error) {
+                  debugPrint('TEMP Certificate: preview failed: $error');
+                  return Center(child: Text('$error'));
+                },
                 pdfFileName: file.name,
                 useActions: false,
                 allowPrinting: false,

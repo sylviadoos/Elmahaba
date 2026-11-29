@@ -44,11 +44,15 @@ class _CertificateDownloadButtonState extends State<CertificateDownloadButton> {
   ) async {
     final l10n = context.l10n;
     setState(() => _making = making);
+    // TEMP: to find where the preview gets stuck on the phone.
+    debugPrint('TEMP Certificate: ${making.name} tapped');
     try {
       final CertificatePdfFile file;
       try {
         file = await MonthlyCertificatePdf.build(widget.certificate);
-      } catch (error) {
+        debugPrint('TEMP Certificate: built, mounted $mounted');
+      } catch (error, stackTrace) {
+        debugPrint('TEMP Certificate: failed: $error\n$stackTrace');
         if (mounted) {
           context.showSnackBar(l10n.certificateFailed, isError: true);
         }
@@ -57,6 +61,7 @@ class _CertificateDownloadButtonState extends State<CertificateDownloadButton> {
       }
       if (mounted) await use(file);
     } finally {
+      debugPrint('TEMP Certificate: done, mounted $mounted');
       if (mounted) setState(() => _making = null);
     }
   }

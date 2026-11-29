@@ -40,6 +40,10 @@ class ChildrenRepoImpl implements ChildrenRepo {
       _localDataSource.saveSelectedChildId(studentId);
 
   @override
+  Future<void> markChildWithdrawn(int studentId) =>
+      _localDataSource.markChildWithdrawn(studentId);
+
+  @override
   Future<Result<List<ChildEntity>>> getChildren() => Result.guard(() async {
     final children = await _remoteDataSource.getChildren();
     await _localDataSource.saveChildren(children);

@@ -11,14 +11,22 @@ import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_detail
     as _i5;
 import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_document_entity.dart'
     as _i9;
+import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_type_entity.dart'
+    as _i12;
+import 'package:al_mahhaba_school/features/excuses/domain/entities/new_excuse_entity.dart'
+    as _i14;
 import 'package:al_mahhaba_school/features/excuses/domain/use_cases/add_excuse_documents_use_case.dart'
     as _i7;
 import 'package:al_mahhaba_school/features/excuses/domain/use_cases/download_excuse_document_use_case.dart'
     as _i8;
 import 'package:al_mahhaba_school/features/excuses/domain/use_cases/get_excuse_details_use_case.dart'
     as _i2;
+import 'package:al_mahhaba_school/features/excuses/domain/use_cases/get_excuse_types_use_case.dart'
+    as _i11;
 import 'package:al_mahhaba_school/features/excuses/domain/use_cases/preview_excuse_document_use_case.dart'
     as _i10;
+import 'package:al_mahhaba_school/features/excuses/domain/use_cases/submit_excuse_use_case.dart'
+    as _i13;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i6;
 
@@ -152,4 +160,60 @@ class MockPreviewExcuseDocumentUseCase extends _i1.Mock
             ),
           )
           as _i3.Future<_i4.Result<String>>);
+}
+
+/// A class which mocks [GetExcuseTypesUseCase].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetExcuseTypesUseCase extends _i1.Mock
+    implements _i11.GetExcuseTypesUseCase {
+  @override
+  _i3.Future<_i4.Result<List<_i12.ExcuseTypeEntity>>> call() =>
+      (super.noSuchMethod(
+            Invocation.method(#call, []),
+            returnValue:
+                _i3.Future<_i4.Result<List<_i12.ExcuseTypeEntity>>>.value(
+                  _i6.dummyValue<_i4.Result<List<_i12.ExcuseTypeEntity>>>(
+                    this,
+                    Invocation.method(#call, []),
+                  ),
+                ),
+            returnValueForMissingStub:
+                _i3.Future<_i4.Result<List<_i12.ExcuseTypeEntity>>>.value(
+                  _i6.dummyValue<_i4.Result<List<_i12.ExcuseTypeEntity>>>(
+                    this,
+                    Invocation.method(#call, []),
+                  ),
+                ),
+          )
+          as _i3.Future<_i4.Result<List<_i12.ExcuseTypeEntity>>>);
+}
+
+/// A class which mocks [SubmitExcuseUseCase].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockSubmitExcuseUseCase extends _i1.Mock
+    implements _i13.SubmitExcuseUseCase {
+  @override
+  _i3.Future<_i4.Result<_i5.ExcuseDetailsEntity>> call(
+    int? childId,
+    _i14.NewExcuseEntity? excuse,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#call, [childId, excuse]),
+            returnValue: _i3.Future<_i4.Result<_i5.ExcuseDetailsEntity>>.value(
+              _i6.dummyValue<_i4.Result<_i5.ExcuseDetailsEntity>>(
+                this,
+                Invocation.method(#call, [childId, excuse]),
+              ),
+            ),
+            returnValueForMissingStub:
+                _i3.Future<_i4.Result<_i5.ExcuseDetailsEntity>>.value(
+                  _i6.dummyValue<_i4.Result<_i5.ExcuseDetailsEntity>>(
+                    this,
+                    Invocation.method(#call, [childId, excuse]),
+                  ),
+                ),
+          )
+          as _i3.Future<_i4.Result<_i5.ExcuseDetailsEntity>>);
 }

@@ -14,6 +14,7 @@ class ChildEntity extends Equatable {
     required this.grade,
     required this.className,
     required this.academicYear,
+    this.isWithdrawn = false,
   });
 
   final int studentId;
@@ -40,6 +41,26 @@ class ChildEntity extends Equatable {
   /// e.g. "2026-2027".
   final String academicYear;
 
+  /// Withdrawn from the school (`"enrollment_status": "withdrawn"`): still on
+  /// the account and in its lists, marked so, but nothing of theirs can be
+  /// opened — the school sends none of it. Enrolled again, it all comes back.
+  final bool isWithdrawn;
+
+  /// This child withdrawn, with nothing of theirs kept but who they are:
+  /// the school shows none of it any more.
+  ChildEntity asWithdrawn() => ChildEntity(
+    studentId: studentId,
+    name: name,
+    nameAr: nameAr,
+    nationalId: '',
+    relationship: relationship,
+    access: '',
+    grade: '',
+    className: '',
+    academicYear: '',
+    isWithdrawn: true,
+  );
+
   @override
   List<Object?> get props => [
     studentId,
@@ -53,5 +74,6 @@ class ChildEntity extends Equatable {
     grade,
     className,
     academicYear,
+    isWithdrawn,
   ];
 }

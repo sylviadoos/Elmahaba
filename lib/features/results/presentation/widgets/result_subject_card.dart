@@ -17,17 +17,23 @@ import 'package:al_mahhaba_school/features/results/presentation/widgets/result_c
 /// A subject's mark out of its maximum, its bar, its grade (when the result
 /// [usesColors]) and the school's assessments. Tapping it shows or hides
 /// the parts of the mark ([isOpen]).
+///
+/// Without [showTotal] — a month whose school hides each subject's total —
+/// the mark, its bar and the grade it makes are left out; the parts still
+/// show.
 class ResultSubjectCard extends StatelessWidget {
   const ResultSubjectCard({
     super.key,
     required this.subject,
     required this.usesColors,
+    this.showTotal = true,
     required this.isOpen,
     required this.onToggle,
   });
 
   final ResultSubjectEntity subject;
   final bool usesColors;
+  final bool showTotal;
   final bool isOpen;
   final VoidCallback onToggle;
 
@@ -38,6 +44,7 @@ class ResultSubjectCard extends StatelessWidget {
     final share = subject.share;
     final band = GradeBand.of(share);
     final hasParts = subject.components.isNotEmpty;
+    final showsGrade = usesColors && showTotal;
     final assessments = [
       (l10n.assessmentInitial, subject.initialAssessment),
       (l10n.assessmentFinal, subject.finalAssessment),
@@ -75,16 +82,17 @@ class ResultSubjectCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      _Mark(
-                        mark: subject.total,
-                        max: subject.maxTotal,
-                        style: textTheme.titleLarge?.copyWith(
-                          fontSize: 16.sp,
-                          height: 1.25,
-                          fontWeight: FontWeight.w800,
+                      if (showTotal)
+                        _Mark(
+                          mark: subject.total,
+                          max: subject.maxTotal,
+                          style: textTheme.titleLarge?.copyWith(
+                            fontSize: 16.sp,
+                            height: 1.25,
+                            fontWeight: FontWeight.w800,
+                          ),
+                          maxSize: 12,
                         ),
-                        maxSize: 12,
-                      ),
                       if (hasParts)
                         // A right chevron turned to point down, or up when
                         // open.
@@ -102,16 +110,17 @@ class ResultSubjectCard extends StatelessWidget {
                         ),
                     ],
                   ),
-                  ProgressBar(
-                    value: share,
-                    color: GradeBand.barColor(share, usesColors: usesColors),
-                  ),
-                  if (usesColors || assessments.any((a) => a.$2 != null))
+                  if (showTotal)
+                    ProgressBar(
+                      value: share,
+                      color: GradeBand.barColor(share, usesColors: usesColors),
+                    ),
+                  if (showsGrade || assessments.any((a) => a.$2 != null))
                     Wrap(
                       spacing: 6.w,
                       runSpacing: 6.h,
                       children: [
-                        if (usesColors)
+                        if (showsGrade)
                           ResultChip(
                             band.label(l10n),
                             color: band.textColor,

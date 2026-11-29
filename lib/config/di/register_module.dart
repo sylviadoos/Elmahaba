@@ -13,7 +13,9 @@ import 'package:al_mahhaba_school/core/network/api_log_interceptor.dart';
 import 'package:al_mahhaba_school/core/network/api_names.dart';
 import 'package:al_mahhaba_school/core/network/api_service.dart';
 import 'package:al_mahhaba_school/core/network/auth_interceptor.dart';
+import 'package:al_mahhaba_school/core/network/child_not_available_interceptor.dart';
 import 'package:al_mahhaba_school/core/network/language_interceptor.dart';
+import 'package:al_mahhaba_school/core/network/session_ended_interceptor.dart';
 
 /// Third-party classes that can't be annotated with @injectable directly.
 @module
@@ -55,16 +57,21 @@ abstract class CoreInjectableModule {
     _dio(ApiNames.website, AppConfig.websiteBaseUrl, [languageInterceptor]),
   );
 
-  /// The school system — sends the parent's token.
+  /// The school system — sends the parent's token, and says when the
+  /// server stops taking it, or a child was withdrawn.
   @Named(ApiNames.school)
   @lazySingleton
   ApiService schoolApi(
     AuthInterceptor authInterceptor,
     LanguageInterceptor languageInterceptor,
+    SessionEndedInterceptor sessionEndedInterceptor,
+    ChildNotAvailableInterceptor childNotAvailableInterceptor,
   ) => ApiService(
     _dio(ApiNames.school, AppConfig.schoolBaseUrl, [
       authInterceptor,
       languageInterceptor,
+      sessionEndedInterceptor,
+      childNotAvailableInterceptor,
     ]),
   );
 

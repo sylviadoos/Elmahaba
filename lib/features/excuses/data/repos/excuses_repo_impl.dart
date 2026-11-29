@@ -7,6 +7,7 @@ import 'package:al_mahhaba_school/features/excuses/data/models/new_excuse_model.
 import 'package:al_mahhaba_school/features/excuses/domain/entities/excusable_absences_entity.dart';
 import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_details_entity.dart';
 import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_document_entity.dart';
+import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_type_entity.dart';
 import 'package:al_mahhaba_school/features/excuses/domain/entities/new_excuse_entity.dart';
 import 'package:al_mahhaba_school/features/excuses/domain/repos/excuses_repo.dart';
 
@@ -22,6 +23,10 @@ class ExcusesRepoImpl implements ExcusesRepo {
     int childId, {
     DateTime? date,
   }) => Result.guard(() => _remoteDataSource.getAbsences(childId, date: date));
+
+  @override
+  Future<Result<List<ExcuseTypeEntity>>> getExcuseTypes() =>
+      Result.guard(_remoteDataSource.getExcuseTypes);
 
   @override
   Future<Result<ExcuseDetailsEntity>> submitExcuse(

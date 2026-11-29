@@ -12,6 +12,10 @@ class ChatLinkModel extends ChatLinkEntity {
     // "attendance" and "homework" seen so far; the others as the app names
     // them.
     final screen = switch (json['screen']) {
+      // An excuse's update may come under Attendance, where excuses are:
+      // `item_type` says it's the excuse.
+      'excuse' || 'excuses' => ChatScreen.excuse,
+      'attendance' when isExcuse(json['item_type']) => ChatScreen.excuse,
       'attendance' => ChatScreen.attendance,
       'results' || 'result' => ChatScreen.results,
       'fees' || 'fee' => ChatScreen.fees,
@@ -27,4 +31,8 @@ class ChatLinkModel extends ChatLinkEntity {
       itemId: json['item_id'] as int?,
     );
   }
+
+  /// `"item_type": "excuse"` (or "excuses", "medical_excuse"…).
+  static bool isExcuse(Object? itemType) =>
+      itemType is String && itemType.toLowerCase().contains('excuse');
 }

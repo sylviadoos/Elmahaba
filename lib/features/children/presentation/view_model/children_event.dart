@@ -24,6 +24,16 @@ final class SelectChildEvent extends ChildrenEvent {
   final int studentId;
 }
 
+/// The school said the child [studentId] was withdrawn
+/// (`child_not_available`) — or a child, when it didn't say which: shown
+/// as withdrawn, without anything else of theirs (on the phone too), and
+/// the list asked for again.
+final class ChildNotAvailableEvent extends ChildrenEvent {
+  const ChildNotAvailableEvent(this.studentId);
+
+  final int? studentId;
+}
+
 /// Forgets the children shown (log out).
 final class ClearChildrenEvent extends ChildrenEvent {
   const ClearChildrenEvent();

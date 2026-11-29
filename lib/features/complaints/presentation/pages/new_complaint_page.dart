@@ -16,7 +16,6 @@ import 'package:al_mahhaba_school/core/widgets/app_back_button.dart';
 import 'package:al_mahhaba_school/core/widgets/app_button.dart';
 import 'package:al_mahhaba_school/core/widgets/app_text_field.dart';
 import 'package:al_mahhaba_school/core/widgets/red_header.dart';
-import 'package:al_mahhaba_school/features/auth/presentation/extensions/log_out.dart';
 import 'package:al_mahhaba_school/features/children/domain/entities/child_entity.dart';
 import 'package:al_mahhaba_school/features/children/presentation/extensions/child_display.dart';
 import 'package:al_mahhaba_school/features/children/presentation/extensions/children_context.dart';
@@ -126,11 +125,8 @@ class _NewComplaintViewState extends State<_NewComplaintView> {
 
   /// A field's problem goes under it, any other over the form.
   void _onSendError(AppException exception) {
-    if (exception is UnauthorizedException) {
-      context.showSnackBar(exception.localizedMessage(context), isError: true);
-      context.logOut();
-      return;
-    }
+    // Signed out: `SessionEndedGate` says why, over every page.
+    if (exception is UnauthorizedException) return;
     if (exception case ServerException(
       code: ComplaintsErrorCodes.fileRejected,
       :final body,

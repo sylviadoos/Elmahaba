@@ -74,6 +74,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your account was logged in on another device. Please log in again.';
 
   @override
+  String get childNotAvailable =>
+      'This student has been withdrawn from the school, so their information cannot be shown. Please contact the school for any questions.';
+
+  @override
   String get accountWithdrawn =>
       'Your account is no longer available because the student is no longer enrolled at the school. Please contact the school.';
 
@@ -694,6 +698,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linked => 'Linked';
 
   @override
+  String get withdrawn => 'Withdrawn';
+
+  @override
   String get childLinked => 'Your child has been linked to your account.';
 
   @override
@@ -1063,6 +1070,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String excuseSubmitUntil(String date) {
     return 'You can send it until $date.';
   }
+
+  @override
+  String get excuseType => 'Excuse type';
+
+  @override
+  String get chooseExcuseType => 'Choose the excuse type';
+
+  @override
+  String get excuseTypeRequired => 'Choose the excuse type.';
 
   @override
   String get excuseNote => 'Note';

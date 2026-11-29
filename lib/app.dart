@@ -10,6 +10,8 @@ import 'package:al_mahhaba_school/config/theme/app_theme.dart';
 import 'package:al_mahhaba_school/core/app_settings/locale_theme_cubit.dart';
 import 'package:al_mahhaba_school/core/analytics/session_recorder.dart';
 import 'package:al_mahhaba_school/core/app_settings/locale_theme_state.dart';
+import 'package:al_mahhaba_school/core/network/child_not_available_notifier.dart';
+import 'package:al_mahhaba_school/core/network/session_ended_notifier.dart';
 import 'package:al_mahhaba_school/core/widgets/screen_util_scope.dart';
 import 'package:al_mahhaba_school/features/app_status/presentation/bloc/app_status_bloc.dart';
 import 'package:al_mahhaba_school/features/app_status/presentation/widgets/app_status_refresher.dart';
@@ -17,8 +19,10 @@ import 'package:al_mahhaba_school/features/app_version/presentation/bloc/app_ver
 import 'package:al_mahhaba_school/features/app_version/presentation/widgets/update_gate.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/view_model/parent_state.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/view_model/parent_view_model.dart';
+import 'package:al_mahhaba_school/features/auth/presentation/widgets/session_ended_gate.dart';
 import 'package:al_mahhaba_school/features/chat/presentation/bloc/chat_unread_bloc.dart';
 import 'package:al_mahhaba_school/features/children/presentation/view_model/children_view_model.dart';
+import 'package:al_mahhaba_school/features/children/presentation/widgets/child_not_available_listener.dart';
 import 'package:al_mahhaba_school/features/shell/presentation/widgets/app_icon_badge_sync.dart';
 import 'package:al_mahhaba_school/features/shell/presentation/widgets/badge_refresher.dart';
 import 'package:al_mahhaba_school/features/shell/presentation/widgets/notification_router.dart';
@@ -78,9 +82,18 @@ class AlMahhabaApp extends StatelessWidget {
                       supportedLocales: AppLocalizations.supportedLocales,
                       routerConfig: appRouter,
                       // Over every page: an update the school forces holds
-                      // the whole app back until it's installed.
+                      // the whole app back until it's installed; a session
+                      // the server stopped taking, until the parent logs
+                      // out. And a child the school withdrew, shown so.
                       builder: (context, child) => UpdateGate(
-                        child: DevicePreview.appBuilder(context, child),
+                        child: SessionEndedGate(
+                          sessionEnded: getIt<SessionEndedNotifier>(),
+                          router: appRouter,
+                          child: ChildNotAvailableListener(
+                            notifier: getIt<ChildNotAvailableNotifier>(),
+                            child: DevicePreview.appBuilder(context, child),
+                          ),
+                        ),
                       ),
                     ),
                   ),

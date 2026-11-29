@@ -22,7 +22,6 @@ import 'package:al_mahhaba_school/core/widgets/icon_box.dart';
 import 'package:al_mahhaba_school/core/widgets/red_header.dart';
 import 'package:al_mahhaba_school/core/widgets/red_header_title.dart';
 import 'package:al_mahhaba_school/core/widgets/scrollable_fill.dart';
-import 'package:al_mahhaba_school/features/auth/presentation/extensions/log_out.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/extensions/verification_message.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/widgets/otp_code_input.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/widgets/prompt_link.dart';
@@ -149,11 +148,8 @@ class _LinkChildCodeViewState extends State<_LinkChildCodeView> {
     final exception = checking.exception;
     if (exception == null) return;
     final message = exception.localizedMessage(context);
-    if (exception is UnauthorizedException) {
-      context.showSnackBar(message, isError: true);
-      context.logOut();
-      return;
-    }
+    // Signed out: `SessionEndedGate` says why, over every page.
+    if (exception is UnauthorizedException) return;
     switch (exception) {
       // Firebase's code: wrong, or too old. Its own message is technical
       // English, so the app's is shown.
@@ -202,11 +198,8 @@ class _LinkChildCodeViewState extends State<_LinkChildCodeView> {
     final exception = resending.exception;
     if (exception == null) return;
     final message = exception.localizedMessage(context);
-    if (exception is UnauthorizedException) {
-      context.showSnackBar(message, isError: true);
-      context.logOut();
-      return;
-    }
+    // Signed out: `SessionEndedGate` says why, over every page.
+    if (exception is UnauthorizedException) return;
     switch (exception) {
       case ServerException(code: ChildrenErrorCodes.resendTooSoon, :final body):
         context.showSnackBar(message, isError: true);

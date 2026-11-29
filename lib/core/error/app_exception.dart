@@ -18,10 +18,19 @@ sealed class AppException implements Exception {
   /// `DioExceptionHandler`).
   String localizedMessage(BuildContext context) {
     final l10n = context.l10n;
+    // A withdrawn child: the school sends its words in both languages.
+    if (this case ServerException(
+      isChildNotAvailable: true,
+      :final body,
+    ) when Localizations.localeOf(context).languageCode != 'ar') {
+      final english = body[ServerException.messageEnKey];
+      if (english is String && english.trim().isNotEmpty) return english;
+    }
     return message ??
         switch (this) {
           // The school turned the parents app off for now (503).
           ServerException(code: 'mobile_app_disabled') => l10n.appUnavailable,
+          ServerException(isChildNotAvailable: true) => l10n.childNotAvailable,
           ServerException() => l10n.serverError,
           UnauthorizedException(isAccountWithdrawn: true) =>
             l10n.accountWithdrawn,
@@ -60,6 +69,18 @@ final class ServerException extends AppException {
 
   /// The whole error response, for extra fields such as `school_contact`.
   final Map<String, dynamic> body;
+
+  /// `{"code": "child_not_available", "reason": "withdrawn", "message":
+  /// "تم سحب هذا الطالب…", "message_en": "This student has been
+  /// withdrawn…"}` (404): the child a request was about left the school.
+  /// Their brothers and sisters still enrolled are as before.
+  static const String childNotAvailableCode = 'child_not_available';
+
+  /// [childNotAvailableCode]'s English words; `message` is the Arabic.
+  static const String messageEnKey = 'message_en';
+
+  /// The child this was about was withdrawn ([childNotAvailableCode]).
+  bool get isChildNotAvailable => code == childNotAvailableCode;
 }
 
 /// The parent isn't signed in any more: the session is missing or expired,

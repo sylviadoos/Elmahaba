@@ -2,6 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:al_mahhaba_school/features/children/data/data_sources/children_local_data_source_impl.dart';
+import 'package:al_mahhaba_school/features/children/data/models/child_model.dart';
 
 import '../../children_fixtures.dart';
 
@@ -79,6 +80,25 @@ void main() {
 
     expect(await dataSource.getSavedChildren(), isEmpty);
     expect(await dataSource.getSelectedChildId(), isNull);
+  });
+
+  test('a child withdrawn: kept as withdrawn, nothing else of theirs; the '
+      'others as they were', () async {
+    await dataSource.saveChildren([ereny, omarEnrolled]);
+
+    await dataSource.markChildWithdrawn(ereny.studentId);
+
+    final saved = await ChildrenLocalDataSourceImpl(storage).getSavedChildren();
+    expect(saved, [ChildModel.fromEntity(ereny.asWithdrawn()), omarEnrolled]);
+    expect(storage.values['children'], isNot(contains('1010')));
+  });
+
+  test('a child not saved: nothing changes', () async {
+    await dataSource.saveChildren([ereny]);
+
+    await dataSource.markChildWithdrawn(710);
+
+    expect(await dataSource.getSavedChildren(), [ereny]);
   });
 
   test('unreadable: none, and the first child shows', () async {

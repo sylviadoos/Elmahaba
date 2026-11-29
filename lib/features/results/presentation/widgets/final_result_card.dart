@@ -10,8 +10,9 @@ import 'package:al_mahhaba_school/core/widgets/progress_ring.dart';
 import 'package:al_mahhaba_school/features/results/domain/entities/result_details_entity.dart';
 
 /// The final result out of the counted subjects' maximum — as a ring and in
-/// numbers — the school's word for it when there's one (a term's, "ناجح"),
-/// and the rank in the class when there's one (a month's).
+/// numbers — the school's word for it when there's one ("ناجح"), and the
+/// rank in the class when there's one. A term's only: a month has neither
+/// any more, the school adds up its own totals instead.
 ///
 /// Not the attendance: the school asked for it off the result (0068051).
 /// It has its own page, and `attendancePercentage` is still read from the

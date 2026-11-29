@@ -15,6 +15,11 @@ abstract interface class ChildrenLocalDataSource {
 
   Future<void> saveSelectedChildId(int studentId);
 
+  /// Keeps the saved child [studentId] as withdrawn, with nothing of
+  /// theirs but who they are ([ChildEntity.asWithdrawn]). Not saved:
+  /// nothing.
+  Future<void> markChildWithdrawn(int studentId);
+
   /// Forgets them and the one picked (log out), so the next parent
   /// doesn't see them.
   Future<void> clearChildren();

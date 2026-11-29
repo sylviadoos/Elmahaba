@@ -22,8 +22,16 @@ import 'package:al_mahhaba_school/core/image/photo_compressor_impl.dart'
     as _i387;
 import 'package:al_mahhaba_school/core/network/api_service.dart' as _i438;
 import 'package:al_mahhaba_school/core/network/auth_interceptor.dart' as _i575;
+import 'package:al_mahhaba_school/core/network/child_not_available_interceptor.dart'
+    as _i991;
+import 'package:al_mahhaba_school/core/network/child_not_available_notifier.dart'
+    as _i266;
 import 'package:al_mahhaba_school/core/network/language_interceptor.dart'
     as _i133;
+import 'package:al_mahhaba_school/core/network/session_ended_interceptor.dart'
+    as _i574;
+import 'package:al_mahhaba_school/core/network/session_ended_notifier.dart'
+    as _i960;
 import 'package:al_mahhaba_school/core/notifications/app_icon_badge.dart'
     as _i1030;
 import 'package:al_mahhaba_school/core/notifications/app_icon_badge_impl.dart'
@@ -197,6 +205,8 @@ import 'package:al_mahhaba_school/features/children/domain/use_cases/get_selecte
     as _i456;
 import 'package:al_mahhaba_school/features/children/domain/use_cases/link_child_use_case.dart'
     as _i528;
+import 'package:al_mahhaba_school/features/children/domain/use_cases/mark_child_withdrawn_use_case.dart'
+    as _i37;
 import 'package:al_mahhaba_school/features/children/domain/use_cases/resend_child_link_code_use_case.dart'
     as _i225;
 import 'package:al_mahhaba_school/features/children/domain/use_cases/save_selected_child_use_case.dart'
@@ -271,6 +281,8 @@ import 'package:al_mahhaba_school/features/excuses/domain/use_cases/get_excusabl
     as _i64;
 import 'package:al_mahhaba_school/features/excuses/domain/use_cases/get_excuse_details_use_case.dart'
     as _i100;
+import 'package:al_mahhaba_school/features/excuses/domain/use_cases/get_excuse_types_use_case.dart'
+    as _i1034;
 import 'package:al_mahhaba_school/features/excuses/domain/use_cases/preview_excuse_document_use_case.dart'
     as _i435;
 import 'package:al_mahhaba_school/features/excuses/domain/use_cases/submit_excuse_use_case.dart'
@@ -422,6 +434,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i833.DeviceInfoPlugin>(
       () => coreInjectableModule.deviceInfo(),
     );
+    gh.lazySingleton<_i266.ChildNotAvailableNotifier>(
+      () => _i266.ChildNotAvailableNotifier(),
+      dispose: (i) => i.dispose(),
+    );
+    gh.lazySingleton<_i960.SessionEndedNotifier>(
+      () => _i960.SessionEndedNotifier(),
+    );
     gh.lazySingleton<_i976.AppInfoDataSource>(
       () => _i878.AppInfoDataSourceImpl(),
     );
@@ -455,6 +474,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.singleton<_i575.AuthInterceptor>(
       () => _i575.AuthInterceptor(gh<_i9.SecureStorage>()),
     );
+    gh.singleton<_i991.ChildNotAvailableInterceptor>(
+      () => _i991.ChildNotAvailableInterceptor(
+        gh<_i266.ChildNotAvailableNotifier>(),
+      ),
+    );
     gh.lazySingleton<_i901.AppVersionLocalDataSource>(
       () => _i477.AppVersionLocalDataSourceImpl(gh<_i460.SharedPreferences>()),
     );
@@ -472,6 +496,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i640.AppStatusRemoteDataSource>(
       () => _i35.AppStatusStaticDataSource(),
       registerFor: {_static},
+    );
+    gh.singleton<_i574.SessionEndedInterceptor>(
+      () => _i574.SessionEndedInterceptor(gh<_i960.SessionEndedNotifier>()),
     );
     gh.singleton<_i133.LanguageInterceptor>(
       () => _i133.LanguageInterceptor(gh<_i833.SharedPrefHelper>()),
@@ -499,6 +526,8 @@ extension GetItInjectableX on _i174.GetIt {
       () => coreInjectableModule.schoolApi(
         gh<_i575.AuthInterceptor>(),
         gh<_i133.LanguageInterceptor>(),
+        gh<_i574.SessionEndedInterceptor>(),
+        gh<_i991.ChildNotAvailableInterceptor>(),
       ),
       instanceName: 'schoolApi',
     );
@@ -832,6 +861,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i100.GetExcuseDetailsUseCase>(
       () => _i100.GetExcuseDetailsUseCase(gh<_i1033.ExcusesRepo>()),
     );
+    gh.lazySingleton<_i1034.GetExcuseTypesUseCase>(
+      () => _i1034.GetExcuseTypesUseCase(gh<_i1033.ExcusesRepo>()),
+    );
     gh.lazySingleton<_i435.PreviewExcuseDocumentUseCase>(
       () => _i435.PreviewExcuseDocumentUseCase(gh<_i1033.ExcusesRepo>()),
     );
@@ -859,6 +891,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i528.LinkChildUseCase>(
       () => _i528.LinkChildUseCase(gh<_i668.ChildrenRepo>()),
     );
+    gh.lazySingleton<_i37.MarkChildWithdrawnUseCase>(
+      () => _i37.MarkChildWithdrawnUseCase(gh<_i668.ChildrenRepo>()),
+    );
     gh.lazySingleton<_i225.ResendChildLinkCodeUseCase>(
       () => _i225.ResendChildLinkCodeUseCase(gh<_i668.ChildrenRepo>()),
     );
@@ -874,8 +909,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i210.ContactViewModel>(
       () => _i210.ContactViewModel(gh<_i329.GetContactInfoUseCase>()),
     );
-    gh.factory<_i422.NewExcuseViewModel>(
-      () => _i422.NewExcuseViewModel(gh<_i674.SubmitExcuseUseCase>()),
+    gh.factory<_i875.ChildrenViewModel>(
+      () => _i875.ChildrenViewModel(
+        gh<_i449.GetSavedChildrenUseCase>(),
+        gh<_i760.GetChildrenUseCase>(),
+        gh<_i528.LinkChildUseCase>(),
+        gh<_i456.GetSelectedChildUseCase>(),
+        gh<_i176.SaveSelectedChildUseCase>(),
+        gh<_i37.MarkChildWithdrawnUseCase>(),
+      ),
     );
     gh.lazySingleton<_i515.MarkLatestResultReadUseCase>(
       () => _i515.MarkLatestResultReadUseCase(
@@ -978,21 +1020,18 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i437.AppStatusBloc>(
       () => _i437.AppStatusBloc(gh<_i23.GetAppStatusUseCase>()),
     );
+    gh.factory<_i422.NewExcuseViewModel>(
+      () => _i422.NewExcuseViewModel(
+        gh<_i1034.GetExcuseTypesUseCase>(),
+        gh<_i674.SubmitExcuseUseCase>(),
+      ),
+    );
     gh.factory<_i341.AnnouncementsBloc>(
       () => _i341.AnnouncementsBloc(
         gh<_i374.GetAnnouncementsUseCase>(),
         gh<_i25.MarkChatReadUseCase>(),
         gh<_i778.DownloadChatAttachmentUseCase>(),
         gh<_i165.PreviewChatAttachmentUseCase>(),
-      ),
-    );
-    gh.factory<_i875.ChildrenViewModel>(
-      () => _i875.ChildrenViewModel(
-        gh<_i449.GetSavedChildrenUseCase>(),
-        gh<_i760.GetChildrenUseCase>(),
-        gh<_i528.LinkChildUseCase>(),
-        gh<_i456.GetSelectedChildUseCase>(),
-        gh<_i176.SaveSelectedChildUseCase>(),
       ),
     );
     gh.factory<_i530.ChatUnreadBloc>(

@@ -148,17 +148,15 @@ extension AttachmentPicker on BuildContext {
   Future<List<PickedFile>> _lighter(List<PlatformFile> files) async {
     final compressor = getIt<PhotoCompressor>();
     final anyPhoto = files.any(
-      (file) => LighterPhoto.photoExtensions.contains(
-        file.extension?.toLowerCase(),
-      ),
+      (file) =>
+          LighterPhoto.photoExtensions.contains(file.extension?.toLowerCase()),
     );
     final navigator = Navigator.of(this, rootNavigator: true);
     final loading = anyPhoto
         ? DialogRoute<void>(
             context: this,
             barrierDismissible: false,
-            builder: (_) =>
-                const PopScope(canPop: false, child: AppLoading()),
+            builder: (_) => const PopScope(canPop: false, child: AppLoading()),
           )
         : null;
     if (loading != null) unawaited(navigator.push(loading));

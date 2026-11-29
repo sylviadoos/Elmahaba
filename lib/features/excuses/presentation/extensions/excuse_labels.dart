@@ -2,11 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import 'package:al_mahhaba_school/config/theme/app_colors.dart';
+import 'package:al_mahhaba_school/core/constants/app_constants.dart';
 import 'package:al_mahhaba_school/core/extensions/context_extensions.dart';
 import 'package:al_mahhaba_school/features/complaints/presentation/extensions/attachment_picker.dart';
 import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_history_entity.dart';
 import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_rules_entity.dart';
 import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_status.dart';
+import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_type_entity.dart';
+
+extension ExcuseTypeLabel on ExcuseTypeEntity {
+  /// The Arabic name in Arabic when the school wrote one, else the English.
+  String name(BuildContext context) =>
+      Localizations.localeOf(context).languageCode == AppConstants.arKey &&
+          nameAr.isNotEmpty
+      ? nameAr
+      : nameEn;
+}
 
 extension ExcuseDay on DateTime {
   /// e.g. "Wednesday 4 November".

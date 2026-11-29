@@ -84,6 +84,9 @@ abstract final class ApiEndpoints {
   static String childExcuseAbsences(int childId) =>
       'v1/parent/children/$childId/excuses/absences';
 
+  /// GET: the kinds of excuse (Illness, Medical appointment…).
+  static const String excuseTypes = 'v1/parent/excuse-types';
+
   /// POST (multipart): a medical excuse.
   static String childExcuses(int childId) =>
       'v1/parent/children/$childId/excuses';

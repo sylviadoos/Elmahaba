@@ -20,6 +20,10 @@ abstract interface class ChildrenRepo {
   /// Keeps [studentId] as the child picked, for the next launch.
   Future<void> saveSelectedChildId(int studentId);
 
+  /// The school says the child [studentId] was withdrawn: they stay saved,
+  /// as withdrawn, and nothing else of theirs does. No API call.
+  Future<void> markChildWithdrawn(int studentId);
+
   /// The children on the parent's account, from the API — and saved.
   Future<Result<List<ChildEntity>>> getChildren();
 

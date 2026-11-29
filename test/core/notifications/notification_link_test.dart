@@ -59,6 +59,38 @@ void main() {
     });
   });
 
+  group('an excuse\'s update: the excuse, not all of Attendance', () {
+    test('under Attendance, where `item_type` says so', () {
+      final link = notificationLink(const {
+        'screen': 'attendance',
+        'item_type': 'excuse',
+        'item_id': '37',
+        'student_id': '1208',
+      });
+
+      expect(link?.screen, ChatScreen.excuse);
+      expect(link?.itemId, 37);
+      expect(link?.studentId, 1208);
+    });
+
+    test('or as its own screen', () {
+      expect(
+        notificationLink(const {'screen': 'excuse'})?.screen,
+        ChatScreen.excuse,
+      );
+    });
+
+    test('an absence is still Attendance', () {
+      expect(
+        notificationLink(const {
+          'screen': 'attendance',
+          'item_type': 'attendance',
+        })?.screen,
+        ChatScreen.attendance,
+      );
+    });
+  });
+
   group('the ids, which Firebase sends as text', () {
     test('a complaint: its id opens it', () {
       final link = notificationLink(const {

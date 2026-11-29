@@ -4,12 +4,16 @@ import 'package:equatable/equatable.dart';
 class NewExcuseEntity extends Equatable {
   const NewExcuseEntity({
     required this.attendanceId,
+    required this.excuseTypeId,
     this.note = '',
     required this.documents,
   });
 
   /// The absence, from the excusable absences.
   final int attendanceId;
+
+  /// The kind of excuse, from the excuse types.
+  final int excuseTypeId;
 
   /// Empty for none.
   final String note;
@@ -18,5 +22,5 @@ class NewExcuseEntity extends Equatable {
   final List<String> documents;
 
   @override
-  List<Object?> get props => [attendanceId, note, documents];
+  List<Object?> get props => [attendanceId, excuseTypeId, note, documents];
 }

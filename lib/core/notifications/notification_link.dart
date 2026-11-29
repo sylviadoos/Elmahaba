@@ -20,6 +20,9 @@ ChatLinkEntity? notificationLink(Map<String, dynamic> data) {
   // `type` as well: the same thing under another name.
   final named = data['screen'] ?? data['type'];
   final screen = switch (named is String ? named.trim().toLowerCase() : null) {
+    'excuse' || 'excuses' => ChatScreen.excuse,
+    'attendance' ||
+    'absence' when _isExcuse(data['item_type']) => ChatScreen.excuse,
     'attendance' || 'absence' => ChatScreen.attendance,
     'results' || 'result' => ChatScreen.results,
     'fees' || 'fee' || 'payment' => ChatScreen.fees,
@@ -36,6 +39,11 @@ ChatLinkEntity? notificationLink(Map<String, dynamic> data) {
     itemId: _id(data['item_id']),
   );
 }
+
+/// `"item_type": "excuse"`: an excuse's update, which may come under
+/// Attendance, where excuses are.
+bool _isExcuse(Object? itemType) =>
+    itemType is String && itemType.toLowerCase().contains('excuse');
 
 /// An id sent as a number or as text; null when it's neither.
 int? _id(Object? value) => jsonDouble(value)?.toInt();

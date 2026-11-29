@@ -18,7 +18,6 @@ import 'package:al_mahhaba_school/features/announcements/presentation/bloc/annou
 import 'package:al_mahhaba_school/features/announcements/presentation/bloc/announcements_effect.dart';
 import 'package:al_mahhaba_school/features/announcements/presentation/bloc/announcements_intent.dart';
 import 'package:al_mahhaba_school/features/announcements/presentation/widgets/announcement_card.dart';
-import 'package:al_mahhaba_school/features/auth/presentation/extensions/log_out.dart';
 import 'package:al_mahhaba_school/features/chat/presentation/extensions/chat_file_opener.dart';
 
 /// One announcement, on a page of its own: tapped on Home, in the chat, or
@@ -70,12 +69,15 @@ class _AnnouncementViewState extends State<_AnnouncementView> {
     switch (effect) {
       case OpenAnnouncementFileEffect(:final path, :final attachment):
         context.openChatFile(path, attachment);
+      // Signed out: `SessionEndedGate` says why, over every page.
+      case ShowAnnouncementsErrorEffect(:final exception)
+          when exception is UnauthorizedException:
+        break;
       case ShowAnnouncementsErrorEffect(:final exception):
         context.showSnackBar(
           exception.localizedMessage(context),
           isError: true,
         );
-        if (exception is UnauthorizedException) context.logOut();
       // The child is never picked here: there's one announcement, and it
       // is the one the parent tapped.
       case AnnouncementsChildPickedEffect():

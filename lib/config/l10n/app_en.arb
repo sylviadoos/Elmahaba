@@ -19,6 +19,7 @@
   "unexpectedError": "Something went wrong. Please try again.",
   "expiredToken": "Session expired, please log in again",
   "sessionReplaced": "Your account was logged in on another device. Please log in again.",
+  "childNotAvailable": "This student has been withdrawn from the school, so their information cannot be shown. Please contact the school for any questions.",
   "accountWithdrawn": "Your account is no longer available because the student is no longer enrolled at the school. Please contact the school.",
   "phoneNumberIsNotValid": "This phone number is not valid",
   "thisFieldIsRequired": "This field is required",
@@ -243,6 +244,7 @@
     }
   },
   "linked": "Linked",
+  "withdrawn": "Withdrawn",
   "childLinked": "Your child has been linked to your account.",
   "linkCodeSentTo": "A verification code will be sent to: ",
   "codeAttemptsLeft": "{count, plural, =0{No tries left} =1{1 try left} other{{count} tries left}}",
@@ -481,6 +483,9 @@
       }
     }
   },
+  "excuseType": "Excuse type",
+  "chooseExcuseType": "Choose the excuse type",
+  "excuseTypeRequired": "Choose the excuse type.",
   "excuseNote": "Note",
   "excuseNoteHint": "e.g. Doctor visit — fever",
   "excuseDocuments": "Medical documents",

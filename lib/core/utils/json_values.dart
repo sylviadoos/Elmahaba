@@ -39,3 +39,10 @@ List<Map<String, dynamic>> jsonObjects(Object? value) => [
     for (final item in value)
       if (item is Map<String, dynamic>) item,
 ];
+
+/// The texts in a JSON list, each as [jsonText], the empty ones left out;
+/// empty when it's missing or not a list.
+List<String> jsonTexts(Object? value) => [
+  if (value is List)
+    for (final item in value) ?jsonTextOrNull(item),
+];

@@ -5,9 +5,11 @@ import 'package:al_mahhaba_school/config/theme/app_colors.dart';
 import 'package:al_mahhaba_school/core/constants/app_assets.dart';
 import 'package:al_mahhaba_school/core/extensions/context_extensions.dart';
 import 'package:al_mahhaba_school/core/widgets/app_svg_icon.dart';
+import 'package:al_mahhaba_school/features/children/presentation/widgets/withdrawn_badge.dart';
 
 /// A row in "Choose a child": an [avatar], a [title] and a line under it,
-/// ticked when it's the one shown.
+/// ticked when it's the one shown — or faded with [WithdrawnBadge], and not
+/// tappable, for a child the school withdrew ([onTap] null).
 class ChildPickerRow extends StatelessWidget {
   const ChildPickerRow({
     super.key,
@@ -27,15 +29,18 @@ class ChildPickerRow extends StatelessWidget {
   /// e.g. their grade and class.
   final String subtitle;
   final bool isSelected;
-  final VoidCallback onTap;
+
+  /// Null for a withdrawn child.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = context.textTheme;
+    final withdrawn = onTap == null;
 
     return Semantics(
       selected: isSelected,
-      button: true,
+      button: !withdrawn,
       child: Material(
         color: isSelected ? AppColors.blushPale : AppColors.white,
         shape: RoundedRectangleBorder(
@@ -55,7 +60,7 @@ class ChildPickerRow extends StatelessWidget {
               child: Row(
                 spacing: 12.w,
                 children: [
-                  avatar,
+                  Opacity(opacity: withdrawn ? 0.5 : 1, child: avatar),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,20 +71,23 @@ class ChildPickerRow extends StatelessWidget {
                           style: textTheme.bodyLarge?.copyWith(
                             fontSize: 15.sp,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.ink,
+                            color: withdrawn ? AppColors.slate : AppColors.ink,
                           ),
                         ),
-                        Text(
-                          subtitle,
-                          style: textTheme.bodySmall?.copyWith(
-                            fontSize: 12.sp,
-                            color: AppColors.slate,
+                        if (subtitle.isNotEmpty)
+                          Text(
+                            subtitle,
+                            style: textTheme.bodySmall?.copyWith(
+                              fontSize: 12.sp,
+                              color: AppColors.slate,
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),
-                  if (isSelected)
+                  if (withdrawn)
+                    const WithdrawnBadge()
+                  else if (isSelected)
                     Container(
                       width: 24.r,
                       height: 24.r,

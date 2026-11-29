@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show Bidi;
 import 'package:pdf/pdf.dart';
@@ -18,13 +18,21 @@ abstract final class MonthlyCertificatePdf {
   static Future<CertificatePdfFile> build(
     MonthlyCertificateEntity certificate,
   ) async {
-    final template = _templateFor(certificate.grade);
-    final font = pw.Font.ttf(
-      await rootBundle.load('assets/fonts/Cairo-Bold.ttf'),
+    // TEMP: to find where the preview gets stuck on the phone.
+    final watch = Stopwatch()..start();
+    void step(String what) => debugPrint(
+      'TEMP Certificate: $what at ${watch.elapsedMilliseconds} ms',
     );
+    step('start, grade "${certificate.grade}"');
+    final template = _templateFor(certificate.grade);
+    final fontData = await rootBundle.load('assets/fonts/Cairo-Bold.ttf');
+    step('font loaded');
+    final font = pw.Font.ttf(fontData);
+    step('font read');
     final background = pw.MemoryImage(
       (await rootBundle.load(template.image)).buffer.asUint8List(),
     );
+    step('page loaded: ${template.image}');
 
     final document = pw.Document(
       title: 'Monthly examination certificate',
@@ -53,6 +61,10 @@ abstract final class MonthlyCertificatePdf {
       ),
     );
 
+    step('laid out');
+    final bytes = await document.save();
+    step('saved, ${bytes.length} bytes');
+
     // "2026-2027", or "2026/2027" as a child's year is written.
     final year = certificate.academicYear
         .replaceAll('/', '-')
@@ -61,7 +73,7 @@ abstract final class MonthlyCertificatePdf {
       name: year.isEmpty
           ? 'monthly-certificate.pdf'
           : 'monthly-certificate-$year.pdf',
-      bytes: await document.save(),
+      bytes: bytes,
     );
   }
 

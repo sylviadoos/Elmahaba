@@ -2,6 +2,7 @@ import 'package:al_mahhaba_school/core/base/result.dart';
 import 'package:al_mahhaba_school/features/excuses/domain/entities/excusable_absences_entity.dart';
 import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_details_entity.dart';
 import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_document_entity.dart';
+import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_type_entity.dart';
 import 'package:al_mahhaba_school/features/excuses/domain/entities/new_excuse_entity.dart';
 
 /// A child's medical excuses for absences ([childId] is their
@@ -13,6 +14,9 @@ abstract interface class ExcusesRepo {
     int childId, {
     DateTime? date,
   });
+
+  /// The kinds of excuse to pick from (Illness, Medical appointment…).
+  Future<Result<List<ExcuseTypeEntity>>> getExcuseTypes();
 
   /// Sends [excuse]; it comes back as the school has it.
   Future<Result<ExcuseDetailsEntity>> submitExcuse(

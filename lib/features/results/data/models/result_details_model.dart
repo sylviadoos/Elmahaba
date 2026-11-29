@@ -1,7 +1,9 @@
 import 'package:al_mahhaba_school/core/utils/json_values.dart';
 import 'package:al_mahhaba_school/features/results/data/models/result_activity_model.dart';
 import 'package:al_mahhaba_school/features/results/data/models/result_period_model.dart';
+import 'package:al_mahhaba_school/features/results/data/models/result_section_model.dart';
 import 'package:al_mahhaba_school/features/results/data/models/result_subject_model.dart';
+import 'package:al_mahhaba_school/features/results/data/models/result_total_column_model.dart';
 import 'package:al_mahhaba_school/features/results/domain/entities/result_details_entity.dart';
 import 'package:al_mahhaba_school/features/results/domain/entities/result_kind.dart';
 
@@ -28,6 +30,9 @@ class ResultDetailsModel extends ResultDetailsEntity {
     required super.subjectsNotIncluded,
     required super.highLevel,
     required super.activities,
+    super.showSubjectTotals,
+    super.sections,
+    super.totalColumns,
   });
 
   /// { "result_id": 820, "result_type": "monthly", "title": "…",
@@ -36,7 +41,12 @@ class ResultDetailsModel extends ResultDetailsEntity {
   ///   "data": { "attendance_percentage": 96, "subjects": [ … ],
   ///     "grand_total": 245, "max_grand_total": 280, "rank": 3,
   ///     "high_level": [ … ], "activities": [ … ],
-  ///     "final_result": "ناجح", "final_result_2": null } }
+  ///     "final_result": "ناجح", "final_result_2": null,
+  ///     "show_subject_totals": false, "sections": [ … ],
+  ///     "total_columns": [ … ] } }
+  ///
+  /// A month's `grand_total`, `percentage` and `rank` are null now: the
+  /// school adds up its `total_columns` instead.
   factory ResultDetailsModel.fromJson(Map<String, dynamic> json) {
     // Anything but an object — `[]`, which is how an empty map is written,
     // or nothing at all — is a result with nothing recorded on it yet.
@@ -94,6 +104,16 @@ class ResultDetailsModel extends ResultDetailsEntity {
       activities: [
         for (final activity in jsonObjects(data['activities']))
           ResultActivityModel.fromJson(activity),
+      ],
+      // Shown unless the school says not, as on older results.
+      showSubjectTotals: jsonBool(data['show_subject_totals']) ?? true,
+      sections: [
+        for (final section in jsonObjects(data['sections']))
+          ResultSectionModel.fromJson(section),
+      ],
+      totalColumns: [
+        for (final column in jsonObjects(data['total_columns']))
+          ResultTotalColumnModel.fromJson(column),
       ],
     );
   }

@@ -63,7 +63,7 @@ class ChildDetailsHeader extends StatelessWidget {
                         color: AppColors.mahabbahRed,
                       )
                     : Text(
-                        name.characters.first,
+                        name.isEmpty ? '' : name.characters.first,
                         style: textTheme.titleLarge?.copyWith(
                           fontSize: 24.sp,
                           height: 1,

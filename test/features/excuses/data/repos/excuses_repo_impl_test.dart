@@ -5,6 +5,7 @@ import 'package:mockito/mockito.dart';
 import 'package:al_mahhaba_school/core/error/app_exception.dart';
 import 'package:al_mahhaba_school/core/pdf/pdf_previewer.dart';
 import 'package:al_mahhaba_school/features/excuses/data/data_sources/excuses_remote_data_source.dart';
+import 'package:al_mahhaba_school/features/excuses/data/models/excuse_type_model.dart';
 import 'package:al_mahhaba_school/features/excuses/data/repos/excuses_repo_impl.dart';
 
 import '../../../../helpers/result_matchers.dart';
@@ -24,6 +25,34 @@ void main() {
     remoteDataSource = MockExcusesRemoteDataSource();
     pdfPreviewer = MockPdfPreviewer();
     repo = ExcusesRepoImpl(remoteDataSource, pdfPreviewer);
+  });
+
+  group('getExcuseTypes', () {
+    test('the school\'s types', () async {
+      when(remoteDataSource.getExcuseTypes()).thenAnswer(
+        (_) async => const [
+          ExcuseTypeModel(id: 1, nameEn: 'Illness', nameAr: 'مرض'),
+        ],
+      );
+
+      final result = await repo.getExcuseTypes();
+
+      expect(
+        result.when(
+          success: (types) => [for (final type in types) type.id],
+          failure: (_) => null,
+        ),
+        [1],
+      );
+    });
+
+    test('didn\'t come: a failure, not a throw', () async {
+      when(
+        remoteDataSource.getExcuseTypes(),
+      ).thenThrow(const NetworkException());
+
+      expect(await repo.getExcuseTypes(), isFailure<NetworkException>());
+    });
   });
 
   group('previewDocument', () {

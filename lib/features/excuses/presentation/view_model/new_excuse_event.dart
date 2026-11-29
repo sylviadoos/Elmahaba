@@ -4,6 +4,11 @@ sealed class NewExcuseEvent {
   const NewExcuseEvent();
 }
 
+/// Loads the excuse types (again, after an error).
+final class LoadExcuseTypesEvent extends NewExcuseEvent {
+  const LoadExcuseTypesEvent();
+}
+
 /// Sends [excuse] for the child with [childId] (`studentId`).
 final class SubmitExcuseEvent extends NewExcuseEvent {
   const SubmitExcuseEvent({required this.childId, required this.excuse});

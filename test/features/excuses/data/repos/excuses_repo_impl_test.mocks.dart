@@ -6,19 +6,21 @@
 
 import 'dart:async' as _i5;
 
-import 'package:al_mahhaba_school/core/pdf/pdf_previewer.dart' as _i9;
+import 'package:al_mahhaba_school/core/pdf/pdf_previewer.dart' as _i10;
 import 'package:al_mahhaba_school/features/excuses/data/data_sources/excuses_remote_data_source.dart'
     as _i4;
 import 'package:al_mahhaba_school/features/excuses/data/models/excusable_absences_model.dart'
     as _i2;
 import 'package:al_mahhaba_school/features/excuses/data/models/excuse_details_model.dart'
     as _i3;
-import 'package:al_mahhaba_school/features/excuses/data/models/new_excuse_model.dart'
+import 'package:al_mahhaba_school/features/excuses/data/models/excuse_type_model.dart'
     as _i6;
-import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_document_entity.dart'
+import 'package:al_mahhaba_school/features/excuses/data/models/new_excuse_model.dart'
     as _i7;
+import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_document_entity.dart'
+    as _i8;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i8;
+import 'package:mockito/src/dummies.dart' as _i9;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -76,9 +78,23 @@ class MockExcusesRemoteDataSource extends _i1.Mock
           as _i5.Future<_i2.ExcusableAbsencesModel>);
 
   @override
+  _i5.Future<List<_i6.ExcuseTypeModel>> getExcuseTypes() =>
+      (super.noSuchMethod(
+            Invocation.method(#getExcuseTypes, []),
+            returnValue: _i5.Future<List<_i6.ExcuseTypeModel>>.value(
+              <_i6.ExcuseTypeModel>[],
+            ),
+            returnValueForMissingStub:
+                _i5.Future<List<_i6.ExcuseTypeModel>>.value(
+                  <_i6.ExcuseTypeModel>[],
+                ),
+          )
+          as _i5.Future<List<_i6.ExcuseTypeModel>>);
+
+  @override
   _i5.Future<_i3.ExcuseDetailsModel> submitExcuse(
     int? childId,
-    _i6.NewExcuseModel? excuse,
+    _i7.NewExcuseModel? excuse,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#submitExcuse, [childId, excuse]),
@@ -151,12 +167,12 @@ class MockExcusesRemoteDataSource extends _i1.Mock
   _i5.Future<String> downloadDocument(
     int? childId,
     int? excuseId,
-    _i7.ExcuseDocumentEntity? document,
+    _i8.ExcuseDocumentEntity? document,
   ) =>
       (super.noSuchMethod(
             Invocation.method(#downloadDocument, [childId, excuseId, document]),
             returnValue: _i5.Future<String>.value(
-              _i8.dummyValue<String>(
+              _i9.dummyValue<String>(
                 this,
                 Invocation.method(#downloadDocument, [
                   childId,
@@ -166,7 +182,7 @@ class MockExcusesRemoteDataSource extends _i1.Mock
               ),
             ),
             returnValueForMissingStub: _i5.Future<String>.value(
-              _i8.dummyValue<String>(
+              _i9.dummyValue<String>(
                 this,
                 Invocation.method(#downloadDocument, [
                   childId,
@@ -182,19 +198,19 @@ class MockExcusesRemoteDataSource extends _i1.Mock
 /// A class which mocks [PdfPreviewer].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPdfPreviewer extends _i1.Mock implements _i9.PdfPreviewer {
+class MockPdfPreviewer extends _i1.Mock implements _i10.PdfPreviewer {
   @override
   _i5.Future<String> firstPage(String? pdfPath) =>
       (super.noSuchMethod(
             Invocation.method(#firstPage, [pdfPath]),
             returnValue: _i5.Future<String>.value(
-              _i8.dummyValue<String>(
+              _i9.dummyValue<String>(
                 this,
                 Invocation.method(#firstPage, [pdfPath]),
               ),
             ),
             returnValueForMissingStub: _i5.Future<String>.value(
-              _i8.dummyValue<String>(
+              _i9.dummyValue<String>(
                 this,
                 Invocation.method(#firstPage, [pdfPath]),
               ),

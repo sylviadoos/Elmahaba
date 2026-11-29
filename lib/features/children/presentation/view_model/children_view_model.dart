@@ -12,6 +12,7 @@ import 'package:al_mahhaba_school/features/children/domain/use_cases/get_childre
 import 'package:al_mahhaba_school/features/children/domain/use_cases/get_saved_children_use_case.dart';
 import 'package:al_mahhaba_school/features/children/domain/use_cases/get_selected_child_use_case.dart';
 import 'package:al_mahhaba_school/features/children/domain/use_cases/link_child_use_case.dart';
+import 'package:al_mahhaba_school/features/children/domain/use_cases/mark_child_withdrawn_use_case.dart';
 import 'package:al_mahhaba_school/features/children/domain/use_cases/save_selected_child_use_case.dart';
 import 'package:al_mahhaba_school/features/children/presentation/view_model/children_event.dart';
 import 'package:al_mahhaba_school/features/children/presentation/view_model/children_state.dart';
@@ -28,7 +29,10 @@ class ChildrenViewModel extends BaseCubit<ChildrenState, ChildrenEvent, void> {
     this._linkChild,
     this._getSelectedChild,
     this._saveSelectedChild,
+    this._markChildWithdrawn,
   ) : super(const ChildrenState());
+
+  final MarkChildWithdrawnUseCase _markChildWithdrawn;
 
   final GetSavedChildrenUseCase _getSavedChildren;
   final GetChildrenUseCase _getChildren;
@@ -55,6 +59,8 @@ class ChildrenViewModel extends BaseCubit<ChildrenState, ChildrenEvent, void> {
       case SelectChildEvent(:final studentId):
         emit(state.copyWith(selectedId: () => studentId));
         unawaited(_keepSelected(studentId));
+      case ChildNotAvailableEvent(:final studentId):
+        await _withdrawn(studentId);
       case ClearChildrenEvent():
         emit(const ChildrenState());
       case LinkChildEvent(:final request):
@@ -152,6 +158,33 @@ class ChildrenViewModel extends BaseCubit<ChildrenState, ChildrenEvent, void> {
             : BaseState.success(_withChild(children, child)),
       ),
     );
+    await _refresh();
+  }
+
+  /// Shown as withdrawn at once — so every page moves to an enrolled
+  /// child — and kept so, without the rest of theirs; then the school's
+  /// list, which has every child's status.
+  Future<void> _withdrawn(int? studentId) async {
+    final children = state.children.data;
+    if (studentId != null && children != null) {
+      emit(
+        state.copyWith(
+          children: BaseState.success([
+            for (final child in children)
+              child.studentId == studentId ? child.asWithdrawn() : child,
+          ]),
+        ),
+      );
+    }
+    if (studentId != null) {
+      try {
+        await _markChildWithdrawn(studentId);
+      } catch (error) {
+        // The list from the API below saves it all the same.
+        debugPrint('Keeping the child withdrawn: $error');
+      }
+    }
+    if (isClosed) return;
     await _refresh();
   }
 

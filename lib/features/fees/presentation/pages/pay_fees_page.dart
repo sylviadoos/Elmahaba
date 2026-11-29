@@ -18,7 +18,6 @@ import 'package:al_mahhaba_school/core/widgets/app_back_button.dart';
 import 'package:al_mahhaba_school/core/widgets/app_button.dart';
 import 'package:al_mahhaba_school/core/widgets/app_svg_icon.dart';
 import 'package:al_mahhaba_school/core/widgets/red_header.dart';
-import 'package:al_mahhaba_school/features/auth/presentation/extensions/log_out.dart';
 import 'package:al_mahhaba_school/features/fees/domain/entities/checkout_entity.dart';
 import 'package:al_mahhaba_school/features/fees/domain/entities/fee_installment_entity.dart';
 import 'package:al_mahhaba_school/features/fees/domain/entities/fee_statement_entity.dart';
@@ -109,10 +108,10 @@ class _PayFeesViewState extends State<_PayFeesView> {
   }
 
   void _onError(AppException exception) {
+    // Signed out: `SessionEndedGate` says why, over every page.
+    if (exception is UnauthorizedException) return;
     context.showSnackBar(exception.payOnlineMessage(context), isError: true);
-    if (exception is UnauthorizedException) {
-      context.logOut();
-    } else if (exception case ServerException(
+    if (exception case ServerException(
       code: FeesErrorCodes.payOnlineNothingDue ||
           FeesErrorCodes.payOnlineDisabled,
     )) {

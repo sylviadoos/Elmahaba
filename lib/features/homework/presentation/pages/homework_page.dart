@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,7 +8,6 @@ import 'package:al_mahhaba_school/core/base/base_state.dart';
 import 'package:al_mahhaba_school/core/error/app_exception.dart';
 import 'package:al_mahhaba_school/core/extensions/context_extensions.dart';
 import 'package:al_mahhaba_school/core/widgets/bloc_effect_listener.dart';
-import 'package:al_mahhaba_school/features/auth/presentation/extensions/log_out.dart';
 import 'package:al_mahhaba_school/features/chat/presentation/extensions/chat_file_opener.dart';
 import 'package:al_mahhaba_school/features/children/presentation/extensions/children_context.dart';
 import 'package:al_mahhaba_school/features/children/presentation/view_model/children_state.dart';
@@ -71,12 +70,15 @@ class _HomeworkViewState extends State<_HomeworkView> {
     switch (effect) {
       case OpenHomeworkFileEffect(:final path, :final attachment):
         context.openChatFile(path, attachment);
+      // Signed out: `SessionEndedGate` says why, over every page.
+      case ShowHomeworkErrorEffect(:final exception)
+          when exception is UnauthorizedException:
+        break;
       case ShowHomeworkErrorEffect(:final exception):
         context.showSnackBar(
           exception.localizedMessage(context),
           isError: true,
         );
-        if (exception is UnauthorizedException) context.logOut();
       // Homework read here comes off the badge on Chat by itself
       // (`ChatUnreadBloc` follows every read the school confirms).
       case HomeworkChildPickedEffect(:final studentId):

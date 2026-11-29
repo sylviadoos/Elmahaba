@@ -3,7 +3,9 @@ import 'package:equatable/equatable.dart';
 import 'package:al_mahhaba_school/features/results/domain/entities/result_activity_entity.dart';
 import 'package:al_mahhaba_school/features/results/domain/entities/result_kind.dart';
 import 'package:al_mahhaba_school/features/results/domain/entities/result_period_entity.dart';
+import 'package:al_mahhaba_school/features/results/domain/entities/result_section_entity.dart';
 import 'package:al_mahhaba_school/features/results/domain/entities/result_subject_entity.dart';
+import 'package:al_mahhaba_school/features/results/domain/entities/result_total_column_entity.dart';
 
 /// A published result (report card), in full: a month's or a term's.
 class ResultDetailsEntity extends Equatable {
@@ -25,6 +27,9 @@ class ResultDetailsEntity extends Equatable {
     required this.subjectsNotIncluded,
     required this.highLevel,
     required this.activities,
+    this.showSubjectTotals = true,
+    this.sections = const [],
+    this.totalColumns = const [],
   });
 
   final int id;
@@ -75,6 +80,17 @@ class ResultDetailsEntity extends Equatable {
   final List<ResultSubjectEntity> highLevel;
   final List<ResultActivityEntity> activities;
 
+  /// Whether each subject's total is shown; a month's school may hide it.
+  final bool showSubjectTotals;
+
+  /// The headings a month's subjects are grouped under, in the sheet's
+  /// order; empty when the school groups them under none.
+  final List<ResultSectionEntity> sections;
+
+  /// The totals a month's sheet adds up, e.g. "Total: 110 / 120"; empty
+  /// when it has none.
+  final List<ResultTotalColumnEntity> totalColumns;
+
   bool get isMonthly => kind == ResultKind.monthly;
 
   /// Whether the grades are shown in colors, by how good they are.
@@ -104,5 +120,8 @@ class ResultDetailsEntity extends Equatable {
     subjectsNotIncluded,
     highLevel,
     activities,
+    showSubjectTotals,
+    sections,
+    totalColumns,
   ];
 }

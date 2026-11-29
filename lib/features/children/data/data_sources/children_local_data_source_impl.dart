@@ -55,6 +55,16 @@ class ChildrenLocalDataSourceImpl implements ChildrenLocalDataSource {
       _storage.write(key: _selectedKey, value: '$studentId');
 
   @override
+  Future<void> markChildWithdrawn(int studentId) async {
+    final saved = await getSavedChildren();
+    if (!saved.any((child) => child.studentId == studentId)) return;
+    await saveChildren([
+      for (final child in saved)
+        child.studentId == studentId ? child.asWithdrawn() : child,
+    ]);
+  }
+
+  @override
   Future<void> clearChildren() async {
     await _storage.delete(key: _childrenKey);
     await _storage.delete(key: _selectedKey);

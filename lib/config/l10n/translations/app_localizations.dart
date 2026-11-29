@@ -218,6 +218,12 @@ abstract class AppLocalizations {
   /// **'Your account was logged in on another device. Please log in again.'**
   String get sessionReplaced;
 
+  /// No description provided for @childNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This student has been withdrawn from the school, so their information cannot be shown. Please contact the school for any questions.'**
+  String get childNotAvailable;
+
   /// No description provided for @accountWithdrawn.
   ///
   /// In en, this message translates to:
@@ -1376,6 +1382,12 @@ abstract class AppLocalizations {
   /// **'Linked'**
   String get linked;
 
+  /// No description provided for @withdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get withdrawn;
+
   /// No description provided for @childLinked.
   ///
   /// In en, this message translates to:
@@ -2011,6 +2023,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can send it until {date}.'**
   String excuseSubmitUntil(String date);
+
+  /// No description provided for @excuseType.
+  ///
+  /// In en, this message translates to:
+  /// **'Excuse type'**
+  String get excuseType;
+
+  /// No description provided for @chooseExcuseType.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the excuse type'**
+  String get chooseExcuseType;
+
+  /// No description provided for @excuseTypeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the excuse type.'**
+  String get excuseTypeRequired;
 
   /// No description provided for @excuseNote.
   ///

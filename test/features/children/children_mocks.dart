@@ -9,6 +9,7 @@
   MockSpec<LinkChildUseCase>(),
   MockSpec<GetSelectedChildUseCase>(),
   MockSpec<SaveSelectedChildUseCase>(),
+  MockSpec<MarkChildWithdrawnUseCase>(),
   MockSpec<VerifyChildLinkUseCase>(),
   MockSpec<ResendChildLinkCodeUseCase>(),
   MockSpec<SendChildLinkCodeUseCase>(),
@@ -26,6 +27,7 @@ import 'package:al_mahhaba_school/features/children/domain/use_cases/get_childre
 import 'package:al_mahhaba_school/features/children/domain/use_cases/get_saved_children_use_case.dart';
 import 'package:al_mahhaba_school/features/children/domain/use_cases/get_selected_child_use_case.dart';
 import 'package:al_mahhaba_school/features/children/domain/use_cases/link_child_use_case.dart';
+import 'package:al_mahhaba_school/features/children/domain/use_cases/mark_child_withdrawn_use_case.dart';
 import 'package:al_mahhaba_school/features/children/domain/use_cases/resend_child_link_code_use_case.dart';
 import 'package:al_mahhaba_school/features/children/domain/use_cases/save_selected_child_use_case.dart';
 import 'package:al_mahhaba_school/features/children/domain/use_cases/send_child_link_code_use_case.dart';

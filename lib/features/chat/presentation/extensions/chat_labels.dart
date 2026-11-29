@@ -109,6 +109,7 @@ extension ChatScreenLabel on ChatScreen {
     final l10n = context.l10n;
     return switch (this) {
       ChatScreen.attendance => l10n.viewAttendance,
+      ChatScreen.excuse => l10n.viewExcuse,
       ChatScreen.results => l10n.viewResults,
       ChatScreen.fees => l10n.viewFees,
       ChatScreen.complaint => l10n.viewComplaint,

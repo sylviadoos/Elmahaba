@@ -21,6 +21,7 @@ void main() {
   late MockLinkChildUseCase linkChild;
   late MockGetSelectedChildUseCase getSelected;
   late MockSaveSelectedChildUseCase saveSelected;
+  late MockMarkChildWithdrawnUseCase markWithdrawn;
   late ChildrenViewModel viewModel;
 
   setUpAll(() {
@@ -34,12 +35,14 @@ void main() {
     linkChild = MockLinkChildUseCase();
     getSelected = MockGetSelectedChildUseCase();
     saveSelected = MockSaveSelectedChildUseCase();
+    markWithdrawn = MockMarkChildWithdrawnUseCase();
     viewModel = ChildrenViewModel(
       getSaved,
       getChildren,
       linkChild,
       getSelected,
       saveSelected,
+      markWithdrawn,
     );
   });
 
@@ -156,6 +159,68 @@ void main() {
       await viewModel.doAction(const SelectChildEvent(1203));
 
       expect(viewModel.state.selectedId, 1203);
+    });
+  });
+
+  group('a child withdrawn', () {
+    test('never the child shown while a brother is enrolled: picked or '
+        'first, he shows instead', () async {
+      viewModel.emit(
+        ChildrenState(
+          children: BaseState.success([monaWithdrawn, omarEnrolled]),
+          selectedId: monaWithdrawn.studentId,
+        ),
+      );
+
+      expect(viewModel.state.selectedChild, omarEnrolled);
+      expect(viewModel.state.selectedIndex, 1);
+    });
+
+    test('all of them withdrawn: the first, as before', () {
+      viewModel.emit(
+        ChildrenState(children: BaseState.success([monaWithdrawn])),
+      );
+
+      expect(viewModel.state.selectedChild, monaWithdrawn);
+    });
+
+    test('the school says so: shown withdrawn at once, without the rest of '
+        'theirs, kept so on the phone, and the list asked again', () async {
+      final refreshed = [ereny.asWithdrawn(), omarEnrolled];
+      when(getChildren()).thenAnswer((_) async => Success(data: refreshed));
+      viewModel.emit(
+        ChildrenState(
+          children: BaseState.success([ereny, omarEnrolled]),
+          selectedId: ereny.studentId,
+        ),
+      );
+      final shown = <ChildrenState>[];
+      final listening = viewModel.stream.listen(shown.add);
+
+      await viewModel.doAction(ChildNotAvailableEvent(ereny.studentId));
+      await listening.cancel();
+
+      // Before the list came back: the page moved to her brother.
+      expect(shown.first.children.data, [ereny.asWithdrawn(), omarEnrolled]);
+      expect(shown.first.selectedChild, omarEnrolled);
+      verify(markWithdrawn(ereny.studentId)).called(1);
+      verify(getChildren()).called(1);
+      expect(viewModel.state.children.data, refreshed);
+    });
+
+    test('naming no child: the list asked again, which says who', () async {
+      when(
+        getChildren(),
+      ).thenAnswer((_) async => Success(data: [monaWithdrawn, omarEnrolled]));
+      viewModel.emit(
+        ChildrenState(children: BaseState.success([omarEnrolled])),
+      );
+
+      await viewModel.doAction(const ChildNotAvailableEvent(null));
+
+      verifyNever(markWithdrawn(any));
+      expect(viewModel.state.children.data, [monaWithdrawn, omarEnrolled]);
+      expect(viewModel.state.selectedChild, omarEnrolled);
     });
   });
 }

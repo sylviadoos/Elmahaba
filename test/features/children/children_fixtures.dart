@@ -28,3 +28,23 @@ const ereny = ChildModel(
   className: 'A',
   academicYear: '2026-2027',
 );
+
+/// The API's example: a child still enrolled, and a sister withdrawn, sent
+/// with little more than her name.
+const enrolledChildJson = <String, dynamic>{
+  'student_id': 146,
+  'name': 'عمر أحمد',
+  'relationship': 'father',
+  'access': 'active',
+  'grade': 'Fourth Primary',
+  'class': '4B',
+  'enrollment_status': 'enrolled',
+};
+const withdrawnChildJson = <String, dynamic>{
+  'student_id': 710,
+  'name': 'منى أحمد',
+  'enrollment_status': 'withdrawn',
+};
+
+final ChildModel omarEnrolled = ChildModel.fromJson(enrolledChildJson);
+final ChildModel monaWithdrawn = ChildModel.fromJson(withdrawnChildJson);

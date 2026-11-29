@@ -11,11 +11,14 @@ class ResultSubjectModel extends ResultSubjectEntity {
     super.initialAssessment,
     super.finalAssessment,
     super.status,
+    super.section,
+    super.position,
   });
 
   /// { "name": "Math", "included_in_total": true, "components": [...],
   ///   "total": 96, "max_total": 100, "initial_assessment": "F",
-  ///   "final_assessment": "F", "status": null }
+  ///   "final_assessment": "F", "status": null,
+  ///   "section": "اللغات" | null, "position": 0 | null }
   ///
   /// `included_in_total` is read by the result, which files it.
   factory ResultSubjectModel.fromJson(Map<String, dynamic> json) {
@@ -37,6 +40,8 @@ class ResultSubjectModel extends ResultSubjectEntity {
       initialAssessment: _optional(json['initial_assessment']),
       finalAssessment: _optional(json['final_assessment']),
       status: _optional(json['status']),
+      section: _optional(json['section']),
+      position: jsonDouble(json['position'])?.toInt(),
     );
   }
 

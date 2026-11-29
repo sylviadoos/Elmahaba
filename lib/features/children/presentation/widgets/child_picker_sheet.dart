@@ -137,7 +137,10 @@ class ChildPickerSheet extends StatelessWidget {
                   title: name,
                   subtitle: child.gradeAndClass,
                   isSelected: index == selected,
-                  onTap: () => Navigator.pop(context, index),
+                  // Withdrawn: shown, marked so, but nothing to open.
+                  onTap: child.isWithdrawn
+                      ? null
+                      : () => Navigator.pop(context, index),
                 );
               },
             ),

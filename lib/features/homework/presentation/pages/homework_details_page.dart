@@ -11,7 +11,6 @@ import 'package:al_mahhaba_school/core/extensions/context_extensions.dart';
 import 'package:al_mahhaba_school/core/widgets/app_back_button.dart';
 import 'package:al_mahhaba_school/core/widgets/bloc_effect_listener.dart';
 import 'package:al_mahhaba_school/core/widgets/red_header.dart';
-import 'package:al_mahhaba_school/features/auth/presentation/extensions/log_out.dart';
 import 'package:al_mahhaba_school/features/chat/presentation/extensions/chat_file_opener.dart';
 import 'package:al_mahhaba_school/features/children/presentation/view_model/children_view_model.dart';
 import 'package:al_mahhaba_school/features/homework/domain/entities/homework_entity.dart';
@@ -94,12 +93,15 @@ class _HomeworkDetailsViewState extends State<_HomeworkDetailsView> {
     switch (effect) {
       case OpenHomeworkFileEffect(:final path, :final attachment):
         context.openChatFile(path, attachment);
+      // Signed out: `SessionEndedGate` says why, over every page.
+      case ShowHomeworkErrorEffect(:final exception)
+          when exception is UnauthorizedException:
+        break;
       case ShowHomeworkErrorEffect(:final exception):
         context.showSnackBar(
           exception.localizedMessage(context),
           isError: true,
         );
-        if (exception is UnauthorizedException) context.logOut();
       // The child is never picked here: there's one homework, and it is
       // the one the parent tapped.
       case HomeworkChildPickedEffect():

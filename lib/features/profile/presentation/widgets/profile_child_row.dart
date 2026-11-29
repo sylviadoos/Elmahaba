@@ -9,9 +9,10 @@ import 'package:al_mahhaba_school/core/extensions/context_extensions.dart';
 import 'package:al_mahhaba_school/core/widgets/app_svg_icon.dart';
 import 'package:al_mahhaba_school/features/children/domain/entities/child_entity.dart';
 import 'package:al_mahhaba_school/features/children/presentation/extensions/child_display.dart';
+import 'package:al_mahhaba_school/features/children/presentation/widgets/withdrawn_badge.dart';
 
 /// One of the parent's children: initial, name and grade. Tapping it opens
-/// their details.
+/// their details — except a withdrawn child's, marked "Withdrawn".
 class ProfileChildRow extends StatelessWidget {
   const ProfileChildRow(this.child, {super.key});
 
@@ -30,10 +31,13 @@ class ProfileChildRow extends StatelessWidget {
         side: const BorderSide(color: AppColors.line),
       ),
       child: InkWell(
-        onTap: () => context.push(
-          AppRoutes.childDetailsOf(child.studentId),
-          extra: child,
-        ),
+        // Withdrawn: the school shows nothing of theirs to open.
+        onTap: child.isWithdrawn
+            ? null
+            : () => context.push(
+                AppRoutes.childDetailsOf(child.studentId),
+                extra: child,
+              ),
         child: Padding(
           padding: EdgeInsets.all(12.r),
           child: Row(
@@ -48,7 +52,7 @@ class ProfileChildRow extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: Text(
-                  name.characters.first,
+                  name.isEmpty ? '' : name.characters.first,
                   style: textTheme.bodyLarge?.copyWith(
                     fontSize: 17.sp,
                     height: 1,
@@ -70,22 +74,27 @@ class ProfileChildRow extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    Text(
-                      child.summary(context),
-                      style: textTheme.bodySmall?.copyWith(
-                        fontSize: 12.sp,
-                        color: AppColors.slate,
+                    if (child.summary(context) case final summary
+                        when summary.isNotEmpty)
+                      Text(
+                        summary,
+                        style: textTheme.bodySmall?.copyWith(
+                          fontSize: 12.sp,
+                          color: AppColors.slate,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
-              AppSvgIcon(
-                AppIcons.chevronRight,
-                size: 18.r,
-                color: AppColors.mist,
-                matchTextDirection: true,
-              ),
+              if (child.isWithdrawn)
+                const WithdrawnBadge()
+              else
+                AppSvgIcon(
+                  AppIcons.chevronRight,
+                  size: 18.r,
+                  color: AppColors.mist,
+                  matchTextDirection: true,
+                ),
             ],
           ),
         ),

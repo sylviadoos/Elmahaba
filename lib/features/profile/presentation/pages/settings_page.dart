@@ -88,9 +88,10 @@ class _SettingsViewState extends State<_SettingsView> {
   }
 
   void _onError(AppException exception) {
+    // Signed out meanwhile (another device deleted the account…):
+    // `SessionEndedGate` says so, over every page.
+    if (exception is UnauthorizedException) return;
     context.showSnackBar(exception.localizedMessage(context), isError: true);
-    // Signed out meanwhile (another device deleted the account…).
-    if (exception is UnauthorizedException) context.logOut();
   }
 
   @override

@@ -7,8 +7,8 @@ import 'package:al_mahhaba_school/features/chat/domain/entities/chat_screen.dart
 import 'package:al_mahhaba_school/features/homework/presentation/homework_args.dart';
 
 extension ChatLinkNavigation on BuildContext {
-  /// Opens the screen a chat item leads to: a tab, a complaint, or the
-  /// homework it names (else the homework list) of the link's child (else
+  /// Opens the screen a chat item leads to: a tab, a complaint, an excuse,
+  /// or the homework it names (else the homework list) of the link's child (else
   /// [studentId], the item's).
   void openChatLink(ChatLinkEntity link, {int? studentId}) =>
       GoRouter.of(this).openChatLink(link, studentId: studentId);
@@ -22,6 +22,16 @@ extension ChatLinkRouting on GoRouter {
     switch (link.screen) {
       case ChatScreen.attendance:
         go(AppRoutes.attendance);
+      // The excuse it names, on its own page; Attendance, where excuses
+      // are, without its id or its child's.
+      case ChatScreen.excuse:
+        final excuseId = link.itemId;
+        final childId = link.studentId ?? studentId;
+        if (excuseId == null || childId == null) {
+          go(AppRoutes.attendance);
+        } else {
+          push(AppRoutes.excuseDetailsOf(childId, excuseId));
+        }
       case ChatScreen.results:
         go(AppRoutes.results);
       case ChatScreen.fees:

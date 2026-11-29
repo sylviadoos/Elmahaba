@@ -19,7 +19,6 @@ import 'package:al_mahhaba_school/core/widgets/app_back_button.dart';
 import 'package:al_mahhaba_school/core/widgets/page_refresher.dart';
 import 'package:al_mahhaba_school/core/widgets/red_header.dart';
 import 'package:al_mahhaba_school/core/widgets/state_message.dart';
-import 'package:al_mahhaba_school/features/auth/presentation/extensions/log_out.dart';
 import 'package:al_mahhaba_school/features/complaints/domain/complaints_error_codes.dart';
 import 'package:al_mahhaba_school/features/complaints/domain/entities/complaint_attachment_entity.dart';
 import 'package:al_mahhaba_school/features/complaints/domain/entities/complaint_details_entity.dart';
@@ -164,11 +163,8 @@ class _ComplaintDetailsViewState extends State<_ComplaintDetailsView> {
   }
 
   void _onReplyError(AppException exception) {
-    if (exception is UnauthorizedException) {
-      context.showSnackBar(exception.localizedMessage(context), isError: true);
-      context.logOut();
-      return;
-    }
+    // Signed out: `SessionEndedGate` says why, over every page.
+    if (exception is UnauthorizedException) return;
     if (exception case ServerException(
       code: ComplaintsErrorCodes.complaintClosed ||
           ComplaintsErrorCodes.complaintReplyNotAllowed,

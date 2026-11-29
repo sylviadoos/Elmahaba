@@ -8,13 +8,13 @@ import 'dart:async' as _i6;
 
 import 'package:al_mahhaba_school/core/base/result.dart' as _i15;
 import 'package:al_mahhaba_school/features/auth/data/data_sources/phone_verification_data_source.dart'
-    as _i26;
+    as _i27;
 import 'package:al_mahhaba_school/features/auth/domain/entities/phone_proof_entity.dart'
     as _i10;
 import 'package:al_mahhaba_school/features/auth/domain/entities/phone_verification_entity.dart'
-    as _i24;
-import 'package:al_mahhaba_school/features/auth/domain/use_cases/verify_otp_use_case.dart'
     as _i25;
+import 'package:al_mahhaba_school/features/auth/domain/use_cases/verify_otp_use_case.dart'
+    as _i26;
 import 'package:al_mahhaba_school/features/children/data/data_sources/children_local_data_source.dart'
     as _i11;
 import 'package:al_mahhaba_school/features/children/data/data_sources/children_remote_data_source.dart'
@@ -34,7 +34,7 @@ import 'package:al_mahhaba_school/features/children/domain/entities/link_child_r
 import 'package:al_mahhaba_school/features/children/domain/entities/link_child_result_entity.dart'
     as _i7;
 import 'package:al_mahhaba_school/features/children/domain/entities/link_verification_entity.dart'
-    as _i22;
+    as _i23;
 import 'package:al_mahhaba_school/features/children/domain/use_cases/get_children_use_case.dart'
     as _i14;
 import 'package:al_mahhaba_school/features/children/domain/use_cases/get_saved_children_use_case.dart'
@@ -43,14 +43,16 @@ import 'package:al_mahhaba_school/features/children/domain/use_cases/get_selecte
     as _i18;
 import 'package:al_mahhaba_school/features/children/domain/use_cases/link_child_use_case.dart'
     as _i16;
+import 'package:al_mahhaba_school/features/children/domain/use_cases/mark_child_withdrawn_use_case.dart'
+    as _i20;
 import 'package:al_mahhaba_school/features/children/domain/use_cases/resend_child_link_code_use_case.dart'
-    as _i21;
+    as _i22;
 import 'package:al_mahhaba_school/features/children/domain/use_cases/save_selected_child_use_case.dart'
     as _i19;
 import 'package:al_mahhaba_school/features/children/domain/use_cases/send_child_link_code_use_case.dart'
-    as _i23;
+    as _i24;
 import 'package:al_mahhaba_school/features/children/domain/use_cases/verify_child_link_use_case.dart'
-    as _i20;
+    as _i21;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i9;
 
@@ -243,6 +245,15 @@ class MockChildrenLocalDataSource extends _i1.Mock
           as _i6.Future<void>);
 
   @override
+  _i6.Future<void> markChildWithdrawn(int? studentId) =>
+      (super.noSuchMethod(
+            Invocation.method(#markChildWithdrawn, [studentId]),
+            returnValue: _i6.Future<void>.value(),
+            returnValueForMissingStub: _i6.Future<void>.value(),
+          )
+          as _i6.Future<void>);
+
+  @override
   _i6.Future<void> clearChildren() =>
       (super.noSuchMethod(
             Invocation.method(#clearChildren, []),
@@ -355,11 +366,26 @@ class MockSaveSelectedChildUseCase extends _i1.Mock
           as _i6.Future<void>);
 }
 
+/// A class which mocks [MarkChildWithdrawnUseCase].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockMarkChildWithdrawnUseCase extends _i1.Mock
+    implements _i20.MarkChildWithdrawnUseCase {
+  @override
+  _i6.Future<void> call(int? studentId) =>
+      (super.noSuchMethod(
+            Invocation.method(#call, [studentId]),
+            returnValue: _i6.Future<void>.value(),
+            returnValueForMissingStub: _i6.Future<void>.value(),
+          )
+          as _i6.Future<void>);
+}
+
 /// A class which mocks [VerifyChildLinkUseCase].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockVerifyChildLinkUseCase extends _i1.Mock
-    implements _i20.VerifyChildLinkUseCase {
+    implements _i21.VerifyChildLinkUseCase {
   @override
   _i6.Future<_i15.Result<_i12.ChildEntity>> call({
     required String? token,
@@ -391,44 +417,44 @@ class MockVerifyChildLinkUseCase extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockResendChildLinkCodeUseCase extends _i1.Mock
-    implements _i21.ResendChildLinkCodeUseCase {
+    implements _i22.ResendChildLinkCodeUseCase {
   @override
-  _i6.Future<_i15.Result<_i22.LinkVerificationEntity>> call(String? token) =>
+  _i6.Future<_i15.Result<_i23.LinkVerificationEntity>> call(String? token) =>
       (super.noSuchMethod(
             Invocation.method(#call, [token]),
             returnValue:
-                _i6.Future<_i15.Result<_i22.LinkVerificationEntity>>.value(
-                  _i9.dummyValue<_i15.Result<_i22.LinkVerificationEntity>>(
+                _i6.Future<_i15.Result<_i23.LinkVerificationEntity>>.value(
+                  _i9.dummyValue<_i15.Result<_i23.LinkVerificationEntity>>(
                     this,
                     Invocation.method(#call, [token]),
                   ),
                 ),
             returnValueForMissingStub:
-                _i6.Future<_i15.Result<_i22.LinkVerificationEntity>>.value(
-                  _i9.dummyValue<_i15.Result<_i22.LinkVerificationEntity>>(
+                _i6.Future<_i15.Result<_i23.LinkVerificationEntity>>.value(
+                  _i9.dummyValue<_i15.Result<_i23.LinkVerificationEntity>>(
                     this,
                     Invocation.method(#call, [token]),
                   ),
                 ),
           )
-          as _i6.Future<_i15.Result<_i22.LinkVerificationEntity>>);
+          as _i6.Future<_i15.Result<_i23.LinkVerificationEntity>>);
 }
 
 /// A class which mocks [SendChildLinkCodeUseCase].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockSendChildLinkCodeUseCase extends _i1.Mock
-    implements _i23.SendChildLinkCodeUseCase {
+    implements _i24.SendChildLinkCodeUseCase {
   @override
-  _i6.Future<_i15.Result<_i24.PhoneVerificationEntity>> call(
+  _i6.Future<_i15.Result<_i25.PhoneVerificationEntity>> call(
     String? phone, {
     int? resendToken,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#call, [phone], {#resendToken: resendToken}),
             returnValue:
-                _i6.Future<_i15.Result<_i24.PhoneVerificationEntity>>.value(
-                  _i9.dummyValue<_i15.Result<_i24.PhoneVerificationEntity>>(
+                _i6.Future<_i15.Result<_i25.PhoneVerificationEntity>>.value(
+                  _i9.dummyValue<_i15.Result<_i25.PhoneVerificationEntity>>(
                     this,
                     Invocation.method(
                       #call,
@@ -438,8 +464,8 @@ class MockSendChildLinkCodeUseCase extends _i1.Mock
                   ),
                 ),
             returnValueForMissingStub:
-                _i6.Future<_i15.Result<_i24.PhoneVerificationEntity>>.value(
-                  _i9.dummyValue<_i15.Result<_i24.PhoneVerificationEntity>>(
+                _i6.Future<_i15.Result<_i25.PhoneVerificationEntity>>.value(
+                  _i9.dummyValue<_i15.Result<_i25.PhoneVerificationEntity>>(
                     this,
                     Invocation.method(
                       #call,
@@ -449,13 +475,13 @@ class MockSendChildLinkCodeUseCase extends _i1.Mock
                   ),
                 ),
           )
-          as _i6.Future<_i15.Result<_i24.PhoneVerificationEntity>>);
+          as _i6.Future<_i15.Result<_i25.PhoneVerificationEntity>>);
 }
 
 /// A class which mocks [VerifyOtpUseCase].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockVerifyOtpUseCase extends _i1.Mock implements _i25.VerifyOtpUseCase {
+class MockVerifyOtpUseCase extends _i1.Mock implements _i26.VerifyOtpUseCase {
   @override
   _i6.Future<_i15.Result<String>> call({
     required String? verificationId,
@@ -492,16 +518,16 @@ class MockVerifyOtpUseCase extends _i1.Mock implements _i25.VerifyOtpUseCase {
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockPhoneVerificationDataSource extends _i1.Mock
-    implements _i26.PhoneVerificationDataSource {
+    implements _i27.PhoneVerificationDataSource {
   @override
-  _i6.Future<_i24.PhoneVerificationEntity> sendCode(
+  _i6.Future<_i25.PhoneVerificationEntity> sendCode(
     String? phone, {
     int? resendToken,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#sendCode, [phone], {#resendToken: resendToken}),
-            returnValue: _i6.Future<_i24.PhoneVerificationEntity>.value(
-              _i9.dummyValue<_i24.PhoneVerificationEntity>(
+            returnValue: _i6.Future<_i25.PhoneVerificationEntity>.value(
+              _i9.dummyValue<_i25.PhoneVerificationEntity>(
                 this,
                 Invocation.method(
                   #sendCode,
@@ -511,8 +537,8 @@ class MockPhoneVerificationDataSource extends _i1.Mock
               ),
             ),
             returnValueForMissingStub:
-                _i6.Future<_i24.PhoneVerificationEntity>.value(
-                  _i9.dummyValue<_i24.PhoneVerificationEntity>(
+                _i6.Future<_i25.PhoneVerificationEntity>.value(
+                  _i9.dummyValue<_i25.PhoneVerificationEntity>(
                     this,
                     Invocation.method(
                       #sendCode,
@@ -522,7 +548,7 @@ class MockPhoneVerificationDataSource extends _i1.Mock
                   ),
                 ),
           )
-          as _i6.Future<_i24.PhoneVerificationEntity>);
+          as _i6.Future<_i25.PhoneVerificationEntity>);
 
   @override
   _i6.Future<String> verifyCode({

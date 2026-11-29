@@ -190,3 +190,94 @@ final MonthlyCertificateEntity certificateWithoutStudent =
       months: certificate.months,
       subjects: certificate.subjects,
     );
+
+/// A month the school set up in Result settings, as the API's example:
+/// its subjects under two headings, two totals, and no total after each
+/// subject. The month's own total, percentage and rank are null.
+final sectionedMonthJson = <String, dynamic>{
+  'result_id': 990,
+  'result_type': 'monthly',
+  'title': 'نتيجة شهر أكتوبر',
+  'academic_year': '2026-2027',
+  'period': {
+    'month': 10,
+    'month_name': 'October',
+    'month_name_ar': 'أكتوبر',
+    'year': 2026,
+  },
+  'display': 'value',
+  'published_at': '2026-11-11T12:00:00+00:00',
+  'data': {
+    'month': 'October',
+    'show_subject_totals': false,
+    'sections': [
+      {
+        'name': 'المواد العادية',
+        'subjects': ['Arabic', 'Math'],
+      },
+      {
+        'name': 'اللغات',
+        'subjects': ['German'],
+      },
+    ],
+    'subjects': [
+      {
+        'name': 'Arabic',
+        'section': 'المواد العادية',
+        'position': 0,
+        'included_in_total': true,
+        'components': [
+          {'name': 'Monthly exam', 'mark': 13, 'max': 15},
+          {'name': 'Homework', 'mark': 5, 'max': 5},
+        ],
+        'total': 36,
+        'max_total': 40,
+      },
+      // Not counted: filed apart, yet still in its place on the sheet.
+      {
+        'name': 'German',
+        'section': 'اللغات',
+        'position': 2,
+        'included_in_total': false,
+        'components': [
+          {'name': 'Monthly exam', 'mark': 14, 'max': 15},
+        ],
+        'total': 38,
+        'max_total': 40,
+      },
+      {
+        'name': 'Math',
+        'section': 'المواد العادية',
+        'position': 1,
+        'included_in_total': true,
+        'components': [
+          {'name': 'Monthly exam', 'mark': 15, 'max': 15},
+        ],
+        'total': 39,
+        'max_total': 40,
+      },
+    ],
+    'total_columns': [
+      {
+        'name': 'Total',
+        'subjects': ['Arabic', 'Math'],
+        'total': 75,
+        'max_total': 80,
+      },
+      {
+        'name': 'Total with Languages',
+        'subjects': ['Arabic', 'Math', 'German'],
+        'total': null,
+        'max_total': 120,
+      },
+    ],
+    'grand_total': null,
+    'max_grand_total': null,
+    'percentage': null,
+    'rank': null,
+  },
+};
+
+final ResultDetailsEntity sectionedMonth = ResultDetailsModel.fromJson(
+  sectionedMonthJson,
+);

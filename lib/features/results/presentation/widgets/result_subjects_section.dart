@@ -8,24 +8,29 @@ import 'package:al_mahhaba_school/features/results/domain/entities/result_subjec
 import 'package:al_mahhaba_school/features/results/presentation/widgets/result_subject_card.dart';
 
 /// A titled group of subjects — counted in the final result, not counted,
-/// or the high level — with a line saying which. [openIndex] is the
-/// subject shown open, if it's in this group.
+/// the high level, or one of the school's headings on a month — with a
+/// line saying which when there's one. [open] are the places of the
+/// subjects shown open in this group; any number of them.
 class ResultSubjectsSection extends StatelessWidget {
   const ResultSubjectsSection({
     super.key,
     required this.title,
-    required this.note,
+    this.note,
     required this.subjects,
     required this.usesColors,
-    required this.openIndex,
+    this.showTotals = true,
+    required this.open,
     required this.onToggle,
   });
 
   final String title;
-  final String note;
+  final String? note;
   final List<ResultSubjectEntity> subjects;
   final bool usesColors;
-  final int? openIndex;
+
+  /// Whether each subject's total is shown.
+  final bool showTotals;
+  final Set<int> open;
 
   /// The subject at this index was tapped.
   final ValueChanged<int> onToggle;
@@ -41,20 +46,22 @@ class ResultSubjectsSection extends StatelessWidget {
           spacing: 2.h,
           children: [
             SectionTitle(title),
-            Text(
-              note,
-              style: context.textTheme.bodySmall?.copyWith(
-                fontSize: 12.sp,
-                color: AppColors.slate,
+            if (note case final note?)
+              Text(
+                note,
+                style: context.textTheme.bodySmall?.copyWith(
+                  fontSize: 12.sp,
+                  color: AppColors.slate,
+                ),
               ),
-            ),
           ],
         ),
         for (final (index, subject) in subjects.indexed)
           ResultSubjectCard(
             subject: subject,
             usesColors: usesColors,
-            isOpen: index == openIndex,
+            showTotal: showTotals,
+            isOpen: open.contains(index),
             onToggle: () => onToggle(index),
           ),
       ],

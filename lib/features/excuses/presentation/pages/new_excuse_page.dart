@@ -16,7 +16,6 @@ import 'package:al_mahhaba_school/core/widgets/app_back_button.dart';
 import 'package:al_mahhaba_school/core/widgets/app_button.dart';
 import 'package:al_mahhaba_school/core/widgets/app_text_field.dart';
 import 'package:al_mahhaba_school/core/widgets/red_header.dart';
-import 'package:al_mahhaba_school/features/auth/presentation/extensions/log_out.dart';
 import 'package:al_mahhaba_school/features/chat/presentation/extensions/chat_images_viewer.dart';
 import 'package:al_mahhaba_school/features/complaints/presentation/extensions/attachment_picker.dart';
 import 'package:al_mahhaba_school/features/complaints/presentation/widgets/complaint_error_alert.dart';
@@ -25,13 +24,15 @@ import 'package:al_mahhaba_school/features/excuses/domain/excuses_error_codes.da
 import 'package:al_mahhaba_school/features/excuses/presentation/excuse_args.dart';
 import 'package:al_mahhaba_school/features/excuses/presentation/extensions/excuse_labels.dart';
 import 'package:al_mahhaba_school/features/excuses/presentation/view_model/new_excuse_event.dart';
+import 'package:al_mahhaba_school/features/excuses/presentation/view_model/new_excuse_state.dart';
 import 'package:al_mahhaba_school/features/excuses/presentation/view_model/new_excuse_view_model.dart';
 import 'package:al_mahhaba_school/features/excuses/presentation/widgets/excuse_absence_card.dart';
 import 'package:al_mahhaba_school/features/excuses/presentation/widgets/excuse_documents_field.dart';
+import 'package:al_mahhaba_school/features/excuses/presentation/widgets/excuse_type_field.dart';
 
-/// A medical excuse for one absence: a note and the documents. Pops the
-/// excuse once the school has it; pops nothing when the day can't take one
-/// any more (Attendance then shows why).
+/// A medical excuse for one absence: its type, a note and the documents.
+/// Pops the excuse once the school has it; pops nothing when the day can't
+/// take one any more (Attendance then shows why).
 class NewExcusePage extends StatelessWidget {
   const NewExcusePage({super.key, required this.args});
 
@@ -40,7 +41,8 @@ class NewExcusePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<NewExcuseViewModel>(),
+      create: (_) =>
+          getIt<NewExcuseViewModel>()..doAction(const LoadExcuseTypesEvent()),
       child: _NewExcuseView(args: args),
     );
   }
@@ -67,12 +69,21 @@ class _NewExcuseViewState extends State<_NewExcuseView> {
     ExcusesErrorCodes.childNotAvailable,
   };
 
+  /// The school's name for the type field, in its errors.
+  static const String _typeField = 'excuse_type_id';
+
   final TextEditingController _note = TextEditingController();
   final ScrollController _scroll = ScrollController();
   final List<PickedAttachment> _documents = [];
 
-  /// "Submit" was tapped without a document.
+  /// The picked excuse type's id.
+  int? _typeId;
+
+  /// "Submit" was tapped without a type or a document.
   bool _tried = false;
+
+  /// What the school said about the type, under it.
+  String? _typeError;
 
   /// Why the school didn't take it, over the form.
   String? _alert;
@@ -92,18 +103,25 @@ class _NewExcuseViewState extends State<_NewExcuseView> {
     if (mounted) setState(() => _documents.addAll(picked));
   }
 
-  void _submit() {
+  void _loadTypes() =>
+      context.read<NewExcuseViewModel>().doAction(const LoadExcuseTypesEvent());
+
+  void _submit(int? typeId) {
     context.hideKeyboard();
-    if (_documents.isEmpty) {
+    if (typeId == null || _documents.isEmpty) {
       setState(() => _tried = true);
       return;
     }
-    setState(() => _alert = null);
+    setState(() {
+      _alert = null;
+      _typeError = null;
+    });
     context.read<NewExcuseViewModel>().doAction(
       SubmitExcuseEvent(
         childId: widget.args.childId,
         excuse: NewExcuseEntity(
           attendanceId: widget.args.absence.attendanceId,
+          excuseTypeId: typeId,
           note: _note.text.trim(),
           documents: [for (final file in _documents) file.path],
         ),
@@ -113,11 +131,8 @@ class _NewExcuseViewState extends State<_NewExcuseView> {
 
   void _onError(AppException exception) {
     final message = exception.localizedMessage(context);
-    if (exception is UnauthorizedException) {
-      context.showSnackBar(message, isError: true);
-      context.logOut();
-      return;
-    }
+    // Signed out: `SessionEndedGate` says why, over every page.
+    if (exception is UnauthorizedException) return;
     if (exception case ServerException(
       :final code?,
     ) when _dayClosed.contains(code)) {
@@ -128,7 +143,15 @@ class _NewExcuseViewState extends State<_NewExcuseView> {
     final fieldErrors = exception is ServerException
         ? exception.fieldErrors
         : const <String, String>{};
-    setState(() => _alert = fieldErrors.values.firstOrNull ?? message);
+    // The type's own goes under it; anything else over the form.
+    final others = [
+      for (final MapEntry(:key, :value) in fieldErrors.entries)
+        if (key != _typeField) value,
+    ];
+    setState(() {
+      _typeError = fieldErrors[_typeField];
+      _alert = others.firstOrNull ?? (fieldErrors.isEmpty ? message : null);
+    });
     if (_scroll.hasClients) {
       _scroll.animateTo(
         0,
@@ -150,15 +173,22 @@ class _NewExcuseViewState extends State<_NewExcuseView> {
     final alert = _alert;
 
     return BlocConsumer<NewExcuseViewModel, NewExcuseState>(
+      listenWhen: (previous, current) => previous.sending != current.sending,
       listener: (context, state) {
-        if (state.state == StateType.success) {
+        final sending = state.sending;
+        if (sending.state == StateType.success) {
           context.showSnackBar(l10n.excuseSent);
-          context.pop(state.data);
+          context.pop(sending.data);
         }
-        if (state.state == StateType.error) _onError(state.exception!);
+        if (sending.state == StateType.error) _onError(sending.exception!);
       },
       builder: (context, state) {
-        final isSending = state.state == StateType.loading;
+        final isSending = state.sending.state == StateType.loading;
+        // None picked while the types reload, or once it's gone.
+        final typeId =
+            state.types.data?.any((type) => type.id == _typeId) == true
+            ? _typeId
+            : null;
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle.light,
@@ -204,6 +234,22 @@ class _NewExcuseViewState extends State<_NewExcuseView> {
                       children: [
                         if (alert != null) ComplaintErrorAlert(alert),
                         ExcuseAbsenceCard(absence: args.absence),
+                        ExcuseTypeField(
+                          types: state.types,
+                          selected: typeId,
+                          onSelected: isSending
+                              ? null
+                              : (id) => setState(() {
+                                  _typeId = id;
+                                  _typeError = null;
+                                }),
+                          onRetry: _loadTypes,
+                          errorText:
+                              _typeError ??
+                              (_tried && typeId == null
+                                  ? l10n.excuseTypeRequired
+                                  : null),
+                        ),
                         AppTextField(
                           label: '${l10n.excuseNote} ${l10n.optionalNote}',
                           labelWeight: FontWeight.w600,
@@ -230,7 +276,7 @@ class _NewExcuseViewState extends State<_NewExcuseView> {
                         AppButton(
                           label: l10n.submitExcuse,
                           isLoading: isSending,
-                          onPressed: _submit,
+                          onPressed: () => _submit(typeId),
                         ),
                       ],
                     ),

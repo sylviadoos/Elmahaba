@@ -74,6 +74,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم تسجيل الدخول إلى حسابك من جهاز آخر. يرجى تسجيل الدخول مرة أخرى.';
 
   @override
+  String get childNotAvailable =>
+      'تم سحب هذا الطالب من المدرسة، ولا يمكن عرض بياناته. للاستفسار يرجى التواصل مع المدرسة.';
+
+  @override
   String get accountWithdrawn =>
       'لم يعد حسابك متاحًا لأن الطالب لم يعد مقيدًا بالمدرسة، يرجى التواصل مع المدرسة';
 
@@ -693,6 +697,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get linked => 'مرتبط';
 
   @override
+  String get withdrawn => 'منسحب';
+
+  @override
   String get childLinked => 'تم ربط طفلك بحسابك.';
 
   @override
@@ -1064,6 +1071,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String excuseSubmitUntil(String date) {
     return 'يمكنك تقديمه حتى $date.';
   }
+
+  @override
+  String get excuseType => 'نوع العذر';
+
+  @override
+  String get chooseExcuseType => 'اختر نوع العذر';
+
+  @override
+  String get excuseTypeRequired => 'اختر نوع العذر.';
 
   @override
   String get excuseNote => 'ملاحظة';

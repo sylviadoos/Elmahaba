@@ -12,6 +12,8 @@ class ResultSubjectEntity extends Equatable {
     this.initialAssessment,
     this.finalAssessment,
     this.status,
+    this.section,
+    this.position,
   });
 
   /// e.g. "Arabic".
@@ -25,6 +27,12 @@ class ResultSubjectEntity extends Equatable {
   final String? finalAssessment;
   final String? status;
 
+  /// The heading it is under on a month's sheet; null when none.
+  final String? section;
+
+  /// Its place on a month's sheet, 0 the first; null when not given.
+  final int? position;
+
   /// [total] out of [maxTotal], 0–1.
   double get share => maxTotal > 0 ? (total / maxTotal).clamp(0, 1) : 0;
 
@@ -37,5 +45,7 @@ class ResultSubjectEntity extends Equatable {
     initialAssessment,
     finalAssessment,
     status,
+    section,
+    position,
   ];
 }

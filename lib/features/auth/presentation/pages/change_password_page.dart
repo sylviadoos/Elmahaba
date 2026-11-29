@@ -20,7 +20,6 @@ import 'package:al_mahhaba_school/core/widgets/red_header.dart';
 import 'package:al_mahhaba_school/features/auth/domain/auth_error_codes.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/change_password_request_entity.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/extensions/auth_field_errors.dart';
-import 'package:al_mahhaba_school/features/auth/presentation/extensions/log_out.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/view_model/auth_event.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/view_model/auth_state.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/view_model/auth_view_model.dart';
@@ -83,11 +82,8 @@ class _ChangePasswordViewState extends State<_ChangePasswordView> {
 
   void _onError(BuildContext context, AppException exception) {
     // Signed out meanwhile (another device changed the password…).
-    if (exception is UnauthorizedException) {
-      context.showSnackBar(exception.localizedMessage(context), isError: true);
-      context.logOut();
-      return;
-    }
+    // Signed out: `SessionEndedGate` says why, over every page.
+    if (exception is UnauthorizedException) return;
 
     final fieldErrors = switch (exception) {
       // Comes without `errors`: it's about the current password.

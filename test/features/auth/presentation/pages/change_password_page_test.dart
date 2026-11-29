@@ -8,7 +8,6 @@ import 'package:al_mahhaba_school/core/error/app_exception.dart';
 import 'package:al_mahhaba_school/features/auth/domain/auth_error_codes.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/pages/change_password_page.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/view_model/parent_event.dart';
-import 'package:al_mahhaba_school/features/children/presentation/view_model/children_event.dart';
 
 import '../../../../helpers/form_helpers.dart';
 import '../../auth_fixtures.dart';
@@ -96,24 +95,21 @@ void main() {
     expect(find.text(l10n.checkHighlightedFields), findsOneWidget);
   });
 
-  testWidgets('signed out meanwhile: logs out, opens Log in', (tester) async {
+  testWidgets('signed out meanwhile: left to SessionEndedGate, which says '
+      'why over every page; not logged out from here', (tester) async {
     when(harness.changePassword(any)).thenAnswer(
       (_) async => const Failure(exception: UnauthorizedException()),
     );
-    when(harness.logout()).thenAnswer((_) async => const Success(data: null));
     await harness.pump(tester, AppRoutes.changePassword, page);
     await type(tester);
     await save(tester);
 
-    verify(harness.logout()).called(1);
-    verify(
+    verifyNever(harness.logout());
+    verifyNever(
       harness.parentViewModel.doAction(argThat(isA<ClearParentEvent>())),
-    ).called(1);
-    verify(
-      harness.childrenViewModel.doAction(argThat(isA<ClearChildrenEvent>())),
-    ).called(1);
-    expect(find.text(l10n.expiredToken), findsOneWidget);
-    expect(find.text(AppRoutes.login), findsOneWidget);
+    );
+    expect(find.text(l10n.expiredToken), findsNothing);
+    expect(find.text(AppRoutes.login), findsNothing);
   });
 
   testWidgets('Forgot your current password? opens Forgot password', (

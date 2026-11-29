@@ -21,6 +21,7 @@ import 'package:al_mahhaba_school/features/results/data/models/result_details_mo
 import 'package:al_mahhaba_school/features/results/domain/entities/result_details_entity.dart';
 import 'package:al_mahhaba_school/features/results/presentation/pages/results_page.dart';
 import 'package:al_mahhaba_school/features/results/presentation/view_model/results_view_model.dart';
+import 'package:al_mahhaba_school/features/results/presentation/widgets/final_result_card.dart';
 import 'package:al_mahhaba_school/features/results/presentation/widgets/result_filter_chip.dart';
 import 'package:al_mahhaba_school/features/results/presentation/widgets/results_skeleton.dart';
 
@@ -266,16 +267,16 @@ void main() {
       'data': const <dynamic>[],
     });
 
-    testWidgets('on its own: it shows, with a dash instead of a mark, and '
-        'no subjects and no certificate', (tester) async {
+    testWidgets('on its own: it shows, with no final result (a month has '
+        'none), no subjects and no certificate', (tester) async {
       await pump(tester, Success(data: [blank]));
 
       // Not an error page and not the empty page.
       expect(find.text(en.tryAgain), findsNothing);
       expect(find.text(en.noResultsYet), findsNothing);
-      // Its own card, with no mark yet.
+      // Its own card; a month has no final result any more.
       expect(find.text(blank.title), findsOneWidget);
-      expect(find.text('-'), findsOneWidget);
+      expect(find.byType(FinalResultCard), findsNothing);
       // Nothing to list and nothing to save.
       expect(find.text(en.subjects), findsNothing);
       expect(find.text(en.otherSubjects), findsNothing);

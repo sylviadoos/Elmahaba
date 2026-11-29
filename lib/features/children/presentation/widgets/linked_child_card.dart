@@ -7,9 +7,11 @@ import 'package:al_mahhaba_school/core/extensions/context_extensions.dart';
 import 'package:al_mahhaba_school/core/widgets/app_svg_icon.dart';
 import 'package:al_mahhaba_school/features/children/domain/entities/child_entity.dart';
 import 'package:al_mahhaba_school/features/children/presentation/extensions/child_display.dart';
+import 'package:al_mahhaba_school/features/children/presentation/widgets/withdrawn_badge.dart';
 
 /// A child on the parent's account: initial, name, grade and class, the end
-/// of the national ID, and a "Linked" badge.
+/// of the national ID, and a "Linked" badge — "Withdrawn" for a child the
+/// school withdrew.
 class LinkedChildCard extends StatelessWidget {
   const LinkedChildCard({super.key, required this.child});
 
@@ -40,7 +42,7 @@ class LinkedChildCard extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Text(
-              name.characters.first,
+              name.isEmpty ? '' : name.characters.first,
               style: textTheme.bodyLarge?.copyWith(
                 fontSize: 17.sp,
                 height: 1,
@@ -62,43 +64,48 @@ class LinkedChildCard extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                Text(
-                  child.summary(context),
-                  style: textTheme.bodySmall?.copyWith(
-                    fontSize: 12.sp,
-                    color: AppColors.slate,
+                if (child.summary(context) case final summary
+                    when summary.isNotEmpty)
+                  Text(
+                    summary,
+                    style: textTheme.bodySmall?.copyWith(
+                      fontSize: 12.sp,
+                      color: AppColors.slate,
+                    ),
                   ),
-                ),
               ],
             ),
           ),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
-            decoration: const ShapeDecoration(
-              color: AppColors.successBg,
-              shape: StadiumBorder(),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 4.w,
-              children: [
-                AppSvgIcon(
-                  AppIcons.check,
-                  size: 11.r,
-                  color: AppColors.success,
-                ),
-                Text(
-                  l10n.linked,
-                  style: textTheme.bodySmall?.copyWith(
-                    fontSize: 11.sp,
-                    height: 1.3,
-                    fontWeight: FontWeight.w600,
+          if (child.isWithdrawn)
+            const WithdrawnBadge()
+          else
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+              decoration: const ShapeDecoration(
+                color: AppColors.successBg,
+                shape: StadiumBorder(),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 4.w,
+                children: [
+                  AppSvgIcon(
+                    AppIcons.check,
+                    size: 11.r,
                     color: AppColors.success,
                   ),
-                ),
-              ],
+                  Text(
+                    l10n.linked,
+                    style: textTheme.bodySmall?.copyWith(
+                      fontSize: 11.sp,
+                      height: 1.3,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.success,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );

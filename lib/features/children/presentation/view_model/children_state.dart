@@ -23,18 +23,21 @@ class ChildrenState extends Equatable {
   final int? selectedId;
 
   /// The child every page shows: the one picked, or the first while none
-  /// is (or once it's unlinked); null without children.
-  ChildEntity? get selectedChild {
-    final list = children.data ?? const <ChildEntity>[];
-    return list.where((child) => child.studentId == selectedId).firstOrNull ??
-        list.firstOrNull;
-  }
+  /// is (or once it's unlinked); null without children. Never a withdrawn
+  /// one while another is enrolled: nothing of theirs can be shown, so
+  /// the first enrolled child shows instead.
+  ChildEntity? get selectedChild =>
+      (children.data ?? const <ChildEntity>[]).elementAtOrNull(selectedIndex);
 
   /// [selectedChild]'s place in the list; 0 without children.
   int get selectedIndex {
     final list = children.data ?? const <ChildEntity>[];
-    final index = list.indexWhere((child) => child.studentId == selectedId);
-    return index < 0 ? 0 : index;
+    final picked = list.indexWhere(
+      (child) => child.studentId == selectedId && !child.isWithdrawn,
+    );
+    if (picked >= 0) return picked;
+    final enrolled = list.indexWhere((child) => !child.isWithdrawn);
+    return enrolled < 0 ? 0 : enrolled;
   }
 
   ChildrenState copyWith({

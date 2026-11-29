@@ -398,6 +398,15 @@ class MockChildrenLocalDataSource extends _i1.Mock
           as _i6.Future<void>);
 
   @override
+  _i6.Future<void> markChildWithdrawn(int? studentId) =>
+      (super.noSuchMethod(
+            Invocation.method(#markChildWithdrawn, [studentId]),
+            returnValue: _i6.Future<void>.value(),
+            returnValueForMissingStub: _i6.Future<void>.value(),
+          )
+          as _i6.Future<void>);
+
+  @override
   _i6.Future<void> clearChildren() =>
       (super.noSuchMethod(
             Invocation.method(#clearChildren, []),

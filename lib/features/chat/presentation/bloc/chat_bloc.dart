@@ -224,10 +224,7 @@ class ChatBloc extends BaseBloc<ChatIntent, ChatState, ChatEffect> {
   /// [pulled] by the parent: a spinner shows until the answer is in — that
   /// of the refresh already on its way, if one is — and a snack bar says
   /// why when it didn't come.
-  Future<void> _refresh(
-    Emitter<ChatState> emit, {
-    bool pulled = false,
-  }) async {
+  Future<void> _refresh(Emitter<ChatState> emit, {bool pulled = false}) async {
     if (!state.isRequested || state.chat.data == null) return;
     // Older items are on their way: asking now would join an answer to a
     // chat that is about to change under it. Once they're here instead.
