@@ -69,6 +69,12 @@ abstract final class AppRoutes {
   static String complaintDetailsOf(int complaintId) =>
       '/complaints/$complaintId';
   static const String newExcuse = '/excuses/new';
+
+  /// An excuse for one absence, by its attendance record's id: the form,
+  /// or the excuse already sent.
+  static const String absenceExcuse = '/excuses/absence/:childId/:id';
+  static String absenceExcuseOf(int childId, int attendanceId) =>
+      '/excuses/absence/$childId/$attendanceId';
   static const String excuseDetails = '/excuses/:childId/:id';
   static String excuseDetailsOf(int childId, int excuseId) =>
       '/excuses/$childId/$excuseId';

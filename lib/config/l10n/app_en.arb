@@ -445,20 +445,14 @@
   "downloadPdf": "Download PDF",
   "allParents": "All parents",
   "medicalExcuse": "Medical excuse",
+  "viewAbsence": "View absence",
   "submitExcuse": "Submit excuse",
+  "submitExcuses": "Submit excuses",
   "viewExcuse": "View excuse",
   "excuseStatusLine": "Medical excuse · {status}",
   "@excuseStatusLine": {
     "placeholders": {
       "status": {
-        "type": "String"
-      }
-    }
-  },
-  "excuseSubmitBy": "Excuse by {date}",
-  "@excuseSubmitBy": {
-    "placeholders": {
-      "date": {
         "type": "String"
       }
     }
@@ -469,14 +463,6 @@
   "excuseRejected": "Rejected",
   "excuseForAbsence": "For the absence on {date}",
   "@excuseForAbsence": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "excuseSubmitUntil": "You can send it until {date}.",
-  "@excuseSubmitUntil": {
     "placeholders": {
       "date": {
         "type": "String"
@@ -652,6 +638,24 @@
   },
   "updateNow": "Update",
   "updateLater": "Later",
+  "chatAutomated": "Automatic message",
+  "chatAutomatedNote": "An automatic message from the system, not a reply to your messages.",
+  "updateToContinue": "Update the app to continue",
+  "updateNowFull": "Update now",
+  "yourVersion": "Your version",
+  "newVersion": "New version",
+  "updateOpensStore": "{store} will open to download the update",
+  "@updateOpensStore": {
+    "placeholders": {
+      "store": { "type": "String" }
+    }
+  },
+  "newVersionBadge": "NEW · v{version}",
+  "@newVersionBadge": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
   "homeworkCount": "{count, plural, =0{No homework} =1{1 homework} other{{count} homework}}",
   "@homeworkCount": {
     "placeholders": {
@@ -1015,5 +1019,22 @@
   "done": "Done",
   "appUnavailable": "The parents app is paused by the school for now. Please try again later.",
   "codeSendFailed": "We couldn’t send the code right now. Please try again in a moment.",
-  "invalidPhoneNumber": "This mobile number doesn’t look right. Check it and try again."
+  "invalidPhoneNumber": "This mobile number doesn’t look right. Check it and try again.",
+  "appLock": "Fingerprint unlock",
+  "appLockedTitle": "The app is locked",
+  "appLockedMessage": "Unlock it with your fingerprint, or your phone’s pattern or PIN.",
+  "appLockHello": "Hello, {name}",
+  "@appLockHello": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "unlockApp": "Unlock",
+  "unlockAppPromptTitle": "Unlock Al Mahabbah",
+  "unlockAppPromptReason": "Use your fingerprint or your phone’s screen lock",
+  "appLockTryLater": "Too many tries. Use your phone’s pattern or PIN, or try again in a moment.",
+  "appLockNoScreenLock": "Set up a screen lock on your phone first: a fingerprint, pattern or PIN.",
+  "parentNationalId": "Parent's national ID",
+  "parentNationalIdNote": "Yours, as the school has it.",
+  "nationalIdResetSubtitle": "Enter your national ID, then choose a new password."
 }

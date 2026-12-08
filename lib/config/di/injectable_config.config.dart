@@ -57,6 +57,28 @@ import 'package:al_mahhaba_school/features/announcements/domain/use_cases/get_an
     as _i374;
 import 'package:al_mahhaba_school/features/announcements/presentation/bloc/announcements_bloc.dart'
     as _i341;
+import 'package:al_mahhaba_school/features/app_lock/data/data_sources/app_lock_local_data_source.dart'
+    as _i405;
+import 'package:al_mahhaba_school/features/app_lock/data/data_sources/app_lock_local_data_source_impl.dart'
+    as _i511;
+import 'package:al_mahhaba_school/features/app_lock/data/data_sources/device_lock_data_source.dart'
+    as _i522;
+import 'package:al_mahhaba_school/features/app_lock/data/data_sources/device_lock_data_source_impl.dart'
+    as _i729;
+import 'package:al_mahhaba_school/features/app_lock/data/repos/app_lock_repo_impl.dart'
+    as _i816;
+import 'package:al_mahhaba_school/features/app_lock/domain/repos/app_lock_repo.dart'
+    as _i737;
+import 'package:al_mahhaba_school/features/app_lock/domain/use_cases/get_app_lock_use_case.dart'
+    as _i864;
+import 'package:al_mahhaba_school/features/app_lock/domain/use_cases/has_screen_lock_use_case.dart'
+    as _i149;
+import 'package:al_mahhaba_school/features/app_lock/domain/use_cases/set_app_lock_use_case.dart'
+    as _i797;
+import 'package:al_mahhaba_school/features/app_lock/domain/use_cases/unlock_app_use_case.dart'
+    as _i737;
+import 'package:al_mahhaba_school/features/app_lock/presentation/bloc/app_lock_bloc.dart'
+    as _i949;
 import 'package:al_mahhaba_school/features/app_status/data/data_sources/app_status_remote_data_source.dart'
     as _i640;
 import 'package:al_mahhaba_school/features/app_status/data/data_sources/app_status_remote_data_source_impl.dart'
@@ -131,6 +153,8 @@ import 'package:al_mahhaba_school/features/auth/domain/use_cases/change_password
     as _i583;
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/check_register_phone_use_case.dart'
     as _i378;
+import 'package:al_mahhaba_school/features/auth/domain/use_cases/check_reset_phone_use_case.dart'
+    as _i678;
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/check_session_use_case.dart'
     as _i1070;
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/complete_register_use_case.dart'
@@ -141,8 +165,12 @@ import 'package:al_mahhaba_school/features/auth/domain/use_cases/login_use_case.
     as _i558;
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/logout_use_case.dart'
     as _i76;
+import 'package:al_mahhaba_school/features/auth/domain/use_cases/register_without_otp_use_case.dart'
+    as _i741;
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/reset_password_use_case.dart'
     as _i172;
+import 'package:al_mahhaba_school/features/auth/domain/use_cases/reset_password_without_otp_use_case.dart'
+    as _i635;
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/send_otp_use_case.dart'
     as _i668;
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/verify_otp_use_case.dart'
@@ -399,6 +427,7 @@ import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart'
     as _i161;
+import 'package:local_auth/local_auth.dart' as _i152;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 const String _static = 'static';
@@ -433,6 +462,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i833.DeviceInfoPlugin>(
       () => coreInjectableModule.deviceInfo(),
+    );
+    gh.lazySingleton<_i152.LocalAuthentication>(
+      () => coreInjectableModule.localAuthentication(),
     );
     gh.lazySingleton<_i266.ChildNotAvailableNotifier>(
       () => _i266.ChildNotAvailableNotifier(),
@@ -497,6 +529,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i35.AppStatusStaticDataSource(),
       registerFor: {_static},
     );
+    gh.lazySingleton<_i522.DeviceLockDataSource>(
+      () => _i729.DeviceLockDataSourceImpl(gh<_i152.LocalAuthentication>()),
+    );
     gh.singleton<_i574.SessionEndedInterceptor>(
       () => _i574.SessionEndedInterceptor(gh<_i960.SessionEndedNotifier>()),
     );
@@ -509,6 +544,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i163.FlutterLocalNotificationsPlugin>(),
       ),
     );
+    gh.lazySingleton<_i405.AppLockLocalDataSource>(
+      () => _i511.AppLockLocalDataSourceImpl(gh<_i460.SharedPreferences>()),
+    );
     gh.lazySingleton<_i682.AuthLocalDataSource>(
       () => _i603.AuthLocalDataSourceImpl(
         gh<_i9.SecureStorage>(),
@@ -516,6 +554,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i833.SharedPrefHelper>(),
         gh<_i833.DeviceInfoPlugin>(),
         gh<_i614.NotificationService>(),
+        gh<_i976.AppInfoDataSource>(),
       ),
     );
     gh.lazySingleton<_i438.ApiService>(
@@ -604,6 +643,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i990.FeesRepo>(
       () => _i793.FeesRepoImpl(gh<_i251.FeesRemoteDataSource>()),
+    );
+    gh.lazySingleton<_i737.AppLockRepo>(
+      () => _i816.AppLockRepoImpl(
+        gh<_i405.AppLockLocalDataSource>(),
+        gh<_i522.DeviceLockDataSource>(),
+      ),
     );
     gh.lazySingleton<_i503.HomeRemoteDataSource>(
       () => _i510.HomeRemoteDataSourceImpl(
@@ -721,6 +766,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i378.CheckRegisterPhoneUseCase>(
       () => _i378.CheckRegisterPhoneUseCase(gh<_i947.AuthRepo>()),
     );
+    gh.lazySingleton<_i678.CheckResetPhoneUseCase>(
+      () => _i678.CheckResetPhoneUseCase(gh<_i947.AuthRepo>()),
+    );
     gh.lazySingleton<_i1070.CheckSessionUseCase>(
       () => _i1070.CheckSessionUseCase(gh<_i947.AuthRepo>()),
     );
@@ -736,8 +784,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i76.LogoutUseCase>(
       () => _i76.LogoutUseCase(gh<_i947.AuthRepo>()),
     );
+    gh.lazySingleton<_i741.RegisterWithoutOtpUseCase>(
+      () => _i741.RegisterWithoutOtpUseCase(gh<_i947.AuthRepo>()),
+    );
     gh.lazySingleton<_i172.ResetPasswordUseCase>(
       () => _i172.ResetPasswordUseCase(gh<_i947.AuthRepo>()),
+    );
+    gh.lazySingleton<_i635.ResetPasswordWithoutOtpUseCase>(
+      () => _i635.ResetPasswordWithoutOtpUseCase(gh<_i947.AuthRepo>()),
     );
     gh.lazySingleton<_i668.SendOtpUseCase>(
       () => _i668.SendOtpUseCase(gh<_i947.AuthRepo>()),
@@ -772,21 +826,22 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i976.AppInfoDataSource>(),
       ),
     );
-    gh.factory<_i889.AuthViewModel>(
-      () => _i889.AuthViewModel(
-        gh<_i378.CheckRegisterPhoneUseCase>(),
-        gh<_i558.LoginUseCase>(),
-        gh<_i668.SendOtpUseCase>(),
-        gh<_i520.VerifyOtpUseCase>(),
-        gh<_i967.CompleteRegisterUseCase>(),
-        gh<_i172.ResetPasswordUseCase>(),
-        gh<_i583.ChangePasswordUseCase>(),
-      ),
-    );
     gh.lazySingleton<_i58.AnnouncementsRepo>(
       () => _i782.AnnouncementsRepoImpl(
         gh<_i647.AnnouncementsRemoteDataSource>(),
       ),
+    );
+    gh.lazySingleton<_i864.GetAppLockUseCase>(
+      () => _i864.GetAppLockUseCase(gh<_i737.AppLockRepo>()),
+    );
+    gh.lazySingleton<_i149.HasScreenLockUseCase>(
+      () => _i149.HasScreenLockUseCase(gh<_i737.AppLockRepo>()),
+    );
+    gh.lazySingleton<_i797.SetAppLockUseCase>(
+      () => _i797.SetAppLockUseCase(gh<_i737.AppLockRepo>()),
+    );
+    gh.lazySingleton<_i737.UnlockAppUseCase>(
+      () => _i737.UnlockAppUseCase(gh<_i737.AppLockRepo>()),
     );
     gh.lazySingleton<_i840.ChangeOptionalFeeUseCase>(
       () => _i840.ChangeOptionalFeeUseCase(gh<_i990.FeesRepo>()),
@@ -843,6 +898,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i833.GetNewMessagesCountUseCase>(
       () => _i833.GetNewMessagesCountUseCase(gh<_i758.HomeRepo>()),
     );
+    gh.factory<_i949.AppLockBloc>(
+      () => _i949.AppLockBloc(
+        gh<_i864.GetAppLockUseCase>(),
+        gh<_i797.SetAppLockUseCase>(),
+        gh<_i149.HasScreenLockUseCase>(),
+        gh<_i737.UnlockAppUseCase>(),
+      ),
+    );
     gh.lazySingleton<_i1033.ExcusesRepo>(
       () => _i920.ExcusesRepoImpl(
         gh<_i380.ExcusesRemoteDataSource>(),
@@ -874,6 +937,20 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i684.NewComplaintViewModel(
         gh<_i825.GetComplaintCategoriesUseCase>(),
         gh<_i383.SendComplaintUseCase>(),
+      ),
+    );
+    gh.factory<_i889.AuthViewModel>(
+      () => _i889.AuthViewModel(
+        gh<_i378.CheckRegisterPhoneUseCase>(),
+        gh<_i558.LoginUseCase>(),
+        gh<_i668.SendOtpUseCase>(),
+        gh<_i520.VerifyOtpUseCase>(),
+        gh<_i967.CompleteRegisterUseCase>(),
+        gh<_i172.ResetPasswordUseCase>(),
+        gh<_i583.ChangePasswordUseCase>(),
+        gh<_i741.RegisterWithoutOtpUseCase>(),
+        gh<_i678.CheckResetPhoneUseCase>(),
+        gh<_i635.ResetPasswordWithoutOtpUseCase>(),
       ),
     );
     gh.lazySingleton<_i378.GetChildDetailsUseCase>(

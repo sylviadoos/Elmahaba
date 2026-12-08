@@ -6,6 +6,7 @@ class ClientInfoModel {
     required this.deviceName,
     required this.platform,
     this.pushToken,
+    this.appVersion,
   });
 
   /// The app's language: "en" or "ar".
@@ -21,10 +22,14 @@ class ClientInfoModel {
   /// there's none.
   final String? pushToken;
 
+  /// The installed version, e.g. "1.0.3"; null when it couldn't be read.
+  final String? appVersion;
+
   Map<String, dynamic> toJson() => {
     'language': language,
     'device_name': deviceName,
     'platform': platform,
     'push_token': pushToken,
+    if (appVersion != null) 'app_version': appVersion,
   };
 }

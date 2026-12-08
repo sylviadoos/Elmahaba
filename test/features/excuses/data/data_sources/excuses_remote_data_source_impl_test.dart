@@ -27,18 +27,8 @@ void main() {
           'status': 'success',
           'data': {
             'excuse_types': [
-              {
-                'id': 1,
-                'name': 'مرض',
-                'name_en': 'Illness',
-                'name_ar': 'مرض',
-              },
-              {
-                'id': 4,
-                'name': 'أخرى',
-                'name_en': 'Other',
-                'name_ar': 'أخرى',
-              },
+              {'id': 1, 'name': 'مرض', 'name_en': 'Illness', 'name_ar': 'مرض'},
+              {'id': 4, 'name': 'أخرى', 'name_en': 'Other', 'name_ar': 'أخرى'},
             ],
           },
         },
@@ -71,7 +61,11 @@ void main() {
           ApiEndpoints.childExcuses(7),
           formData: anyNamed('formData'),
         ),
-      ).thenAnswer((_) async => {'data': <String, dynamic>{'id': 9}});
+      ).thenAnswer(
+        (_) async => {
+          'data': <String, dynamic>{'id': 9},
+        },
+      );
 
       await dataSource.submitExcuse(
         7,
@@ -108,10 +102,10 @@ void main() {
         documents: [],
       );
 
-      expect({for (final field in excuse.fields) field.key: field.value}, {
-        'attendance_id': '5521',
-        'excuse_type_id': '4',
-      });
+      expect(
+        {for (final field in excuse.fields) field.key: field.value},
+        {'attendance_id': '5521', 'excuse_type_id': '4'},
+      );
     });
   });
 }

@@ -9,6 +9,13 @@ abstract final class AuthErrorCodes {
   /// `school_contact`.
   static const String registrationNotEligible = 'registration_not_eligible';
 
+  /// The school changed the parent's number in the child's record: the old
+  /// one no longer logs in (404), the new one does — same account, same
+  /// password, same children. From Log in, sending a code and the phone
+  /// checks; its `message` (in the app's language) shows as sent, and the
+  /// body has the school's `school_contact`.
+  static const String phoneNoLongerRegistered = 'phone_no_longer_registered';
+
   /// Signing up a number that already has an account.
   static const String alreadyRegistered = 'already_registered';
 
@@ -27,6 +34,18 @@ abstract final class AuthErrorCodes {
   /// Logging in: too many wrong passwords, so the number is locked for a
   /// while (429); the body's `retry_after` is the seconds left.
   static const String loginLocked = 'login_locked';
+
+  /// Signing up without a code a number the school does text codes to
+  /// (403): it signs up with one.
+  static const String otpRequired = 'otp_required';
+
+  /// Resetting the password without a code: the parent's national ID typed
+  /// isn't the one the school has (422). Locked after 5 (`login_locked`).
+  static const String nationalIdIncorrect = 'national_id_incorrect';
+
+  /// Resetting the password without a code: the school has no national ID
+  /// for this parent (422), so only the school can help.
+  static const String nationalIdNotOnFile = 'national_id_not_on_file';
 
   /// Changing the password: the current one typed is wrong.
   static const String currentPasswordIncorrect = 'current_password_incorrect';

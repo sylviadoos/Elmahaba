@@ -27,6 +27,8 @@ class ChatItemEntity extends Equatable {
     required this.isDeleted,
     required this.canReply,
     this.link,
+    this.isAutomated = false,
+    this.automatedNote,
   });
 
   /// e.g. "message:41" or "event:33": names it to mark it read or answer it.
@@ -63,6 +65,14 @@ class ChatItemEntity extends Equatable {
   /// The screen it opens.
   final ChatLinkEntity? link;
 
+  /// Sent by the system on its own (an absence, a result, a fee…), not by
+  /// someone at the school: not an answer to the parent's messages.
+  final bool isAutomated;
+
+  /// What to tell the parent about it, in their language, from the school;
+  /// null when it isn't automated, or the school doesn't say.
+  final String? automatedNote;
+
   /// As the school says; else, not about any child.
   bool get isGeneral => switch (scope) {
     ChatScope.general => true,
@@ -89,6 +99,8 @@ class ChatItemEntity extends Equatable {
     isDeleted: isDeleted,
     canReply: canReply,
     link: link,
+    isAutomated: isAutomated,
+    automatedNote: automatedNote,
   );
 
   @override
@@ -108,5 +120,7 @@ class ChatItemEntity extends Equatable {
     isDeleted,
     canReply,
     link,
+    isAutomated,
+    automatedNote,
   ];
 }

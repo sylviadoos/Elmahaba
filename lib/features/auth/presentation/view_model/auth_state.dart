@@ -62,3 +62,20 @@ final class PasswordReset extends AuthResult {
 final class PasswordChanged extends AuthResult {
   const PasswordChanged();
 }
+
+/// Signed up without a code (a number the school's SMS doesn't reach):
+/// signed in already, as by Log in.
+final class SignedUp extends AuthResult {
+  const SignedUp(this.session);
+
+  final AuthSessionEntity session;
+}
+
+/// Forgot password: whether [phone] gets a code, or its parent's national
+/// ID is asked instead.
+final class ResetPhoneChecked extends AuthResult {
+  const ResetPhoneChecked(this.phone, {required this.otpRequired});
+
+  final String phone;
+  final bool otpRequired;
+}

@@ -391,6 +391,22 @@ void main() {
       },
     );
 
+    test('an absence, or another attendance record: no "Reply", even when '
+        'the school says it takes one', () {
+      final state = shown();
+      ChatItemEntity opening(ChatScreen screen) => schoolItem(
+        'event:${screen.index}',
+        about: omar,
+        link: ChatLinkEntity(screen: screen, studentId: omar.studentId),
+      );
+
+      expect(state.canReplyTo(opening(ChatScreen.absence)), isFalse);
+      expect(state.canReplyTo(opening(ChatScreen.attendance)), isFalse);
+      // Anything else still takes one.
+      expect(state.canReplyTo(opening(ChatScreen.homework)), isTrue);
+      expect(state.canReplyTo(omarItem), isTrue);
+    });
+
     test('only files that won\'t go: "Send" is off, even with text', () {
       final state = shown(draft: 'Hello', attachments: [pickedVideo]);
       expect(state.canSendMessage, isFalse);

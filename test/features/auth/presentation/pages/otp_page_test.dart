@@ -49,6 +49,25 @@ void main() {
     await tester.settle();
   }
 
+  testWidgets('the school changed the number: its message as sent, stays', (
+    tester,
+  ) async {
+    const message = 'This number is no longer on your account.';
+    when(harness.sendOtp(any, resendToken: anyNamed('resendToken'))).thenAnswer(
+      (_) async => const Failure(
+        exception: ServerException(
+          statusCode: 404,
+          code: AuthErrorCodes.phoneNoLongerRegistered,
+          message: message,
+        ),
+      ),
+    );
+    await harness.pump(tester, AppRoutes.otp, page);
+
+    expect(find.text(message), findsOneWidget);
+    expect(find.byType(OtpPage), findsOneWidget);
+  });
+
   testWidgets('sends the code as it opens, to the number shown', (
     tester,
   ) async {

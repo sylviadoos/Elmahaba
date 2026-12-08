@@ -1964,11 +1964,23 @@ abstract class AppLocalizations {
   /// **'Medical excuse'**
   String get medicalExcuse;
 
+  /// No description provided for @viewAbsence.
+  ///
+  /// In en, this message translates to:
+  /// **'View absence'**
+  String get viewAbsence;
+
   /// No description provided for @submitExcuse.
   ///
   /// In en, this message translates to:
   /// **'Submit excuse'**
   String get submitExcuse;
+
+  /// No description provided for @submitExcuses.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit excuses'**
+  String get submitExcuses;
 
   /// No description provided for @viewExcuse.
   ///
@@ -1981,12 +1993,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Medical excuse · {status}'**
   String excuseStatusLine(String status);
-
-  /// No description provided for @excuseSubmitBy.
-  ///
-  /// In en, this message translates to:
-  /// **'Excuse by {date}'**
-  String excuseSubmitBy(String date);
 
   /// No description provided for @excuseUnderReview.
   ///
@@ -2017,12 +2023,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For the absence on {date}'**
   String excuseForAbsence(String date);
-
-  /// No description provided for @excuseSubmitUntil.
-  ///
-  /// In en, this message translates to:
-  /// **'You can send it until {date}.'**
-  String excuseSubmitUntil(String date);
 
   /// No description provided for @excuseType.
   ///
@@ -2623,6 +2623,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Later'**
   String get updateLater;
+
+  /// No description provided for @chatAutomated.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic message'**
+  String get chatAutomated;
+
+  /// No description provided for @chatAutomatedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'An automatic message from the system, not a reply to your messages.'**
+  String get chatAutomatedNote;
+
+  /// No description provided for @updateToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the app to continue'**
+  String get updateToContinue;
+
+  /// No description provided for @updateNowFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateNowFull;
+
+  /// No description provided for @yourVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your version'**
+  String get yourVersion;
+
+  /// No description provided for @newVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'New version'**
+  String get newVersion;
+
+  /// No description provided for @updateOpensStore.
+  ///
+  /// In en, this message translates to:
+  /// **'{store} will open to download the update'**
+  String updateOpensStore(String store);
+
+  /// No description provided for @newVersionBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW · v{version}'**
+  String newVersionBadge(String version);
 
   /// No description provided for @homeworkCount.
   ///
@@ -3403,6 +3451,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This mobile number doesn’t look right. Check it and try again.'**
   String get invalidPhoneNumber;
+
+  /// No description provided for @appLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint unlock'**
+  String get appLock;
+
+  /// No description provided for @appLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is locked'**
+  String get appLockedTitle;
+
+  /// No description provided for @appLockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock it with your fingerprint, or your phone’s pattern or PIN.'**
+  String get appLockedMessage;
+
+  /// No description provided for @appLockHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String appLockHello(String name);
+
+  /// No description provided for @unlockApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get unlockApp;
+
+  /// No description provided for @unlockAppPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Al Mahabbah'**
+  String get unlockAppPromptTitle;
+
+  /// No description provided for @unlockAppPromptReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your fingerprint or your phone’s screen lock'**
+  String get unlockAppPromptReason;
+
+  /// No description provided for @appLockTryLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Use your phone’s pattern or PIN, or try again in a moment.'**
+  String get appLockTryLater;
+
+  /// No description provided for @appLockNoScreenLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a screen lock on your phone first: a fingerprint, pattern or PIN.'**
+  String get appLockNoScreenLock;
+
+  /// No description provided for @parentNationalId.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent\'s national ID'**
+  String get parentNationalId;
+
+  /// No description provided for @parentNationalIdNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Yours, as the school has it.'**
+  String get parentNationalIdNote;
+
+  /// No description provided for @nationalIdResetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your national ID, then choose a new password.'**
+  String get nationalIdResetSubtitle;
 }
 
 class _AppLocalizationsDelegate

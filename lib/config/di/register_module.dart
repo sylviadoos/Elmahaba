@@ -6,6 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:al_mahhaba_school/config/app_config.dart';
@@ -49,6 +50,10 @@ abstract class CoreInjectableModule {
 
   @lazySingleton
   DeviceInfoPlugin deviceInfo() => DeviceInfoPlugin();
+
+  /// The phone's fingerprint, face and screen lock (the app lock).
+  @lazySingleton
+  LocalAuthentication localAuthentication() => LocalAuthentication();
 
   /// The school website — public data, so no auth token.
   @Named(ApiNames.website)

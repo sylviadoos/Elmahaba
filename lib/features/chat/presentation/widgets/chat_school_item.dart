@@ -9,11 +9,13 @@ import 'package:al_mahhaba_school/core/widgets/linked_text.dart';
 import 'package:al_mahhaba_school/core/widgets/app_svg_icon.dart';
 import 'package:al_mahhaba_school/features/chat/domain/entities/chat_item_entity.dart';
 import 'package:al_mahhaba_school/features/chat/domain/entities/chat_link_entity.dart';
+import 'package:al_mahhaba_school/features/chat/domain/entities/chat_screen.dart';
 import 'package:al_mahhaba_school/features/chat/presentation/chat_bloc_image_source.dart';
 import 'package:al_mahhaba_school/features/chat/presentation/extensions/chat_attachment_kind.dart';
 import 'package:al_mahhaba_school/features/chat/presentation/extensions/chat_labels.dart';
 import 'package:al_mahhaba_school/features/chat/presentation/widgets/chat_accent_card.dart';
 import 'package:al_mahhaba_school/features/chat/presentation/widgets/chat_attachment_link.dart';
+import 'package:al_mahhaba_school/features/chat/presentation/widgets/chat_automated_note.dart';
 import 'package:al_mahhaba_school/features/chat/presentation/widgets/chat_image_grid.dart';
 import 'package:al_mahhaba_school/features/chat/presentation/widgets/chat_outline_action.dart';
 import 'package:al_mahhaba_school/features/chat/presentation/widgets/chat_read_mark.dart';
@@ -21,7 +23,8 @@ import 'package:al_mahhaba_school/features/chat/presentation/widgets/message_kin
 
 /// Something from the school: who it's for and when, "New" or "Read", then
 /// a card with its title, text and files, a button to the screen it's
-/// about, and "Reply" when the school takes an answer.
+/// about (an absence: "View absence" and "Submit excuse"), and "Reply"
+/// when the school takes an answer.
 class ChatSchoolItem extends StatelessWidget {
   const ChatSchoolItem({
     super.key,
@@ -60,8 +63,13 @@ class ChatSchoolItem extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: MessageKindChip(
                   isGeneral: item.isGeneral,
+                  isAutomated: item.isAutomated,
                   label: [
-                    item.isGeneral ? l10n.chatGeneral : l10n.chatPrivate,
+                    // Not mistaken for the school answering the parent.
+                    if (item.isAutomated)
+                      l10n.chatAutomated
+                    else
+                      item.isGeneral ? l10n.chatGeneral : l10n.chatPrivate,
                     item.aboutLabel(context),
                     item.timeLabel(context),
                     if (item.isEdited) l10n.edited,
@@ -75,6 +83,7 @@ class ChatSchoolItem extends StatelessWidget {
         ),
         ChatAccentCard(
           isGeneral: item.isGeneral,
+          isAutomated: item.isAutomated,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10.h,
@@ -140,12 +149,38 @@ class ChatSchoolItem extends StatelessWidget {
                   ),
                 for (final attachment in item.attachments)
                   if (!attachment.isImage) ChatAttachmentLink(attachment),
-                if (link != null)
+                // An absence: the day in Attendance, and an excuse for it.
+                if (link != null && link.screen == ChatScreen.absence)
+                  Row(
+                    spacing: 8.w,
+                    children: [
+                      Expanded(
+                        child: ChatOutlineAction(
+                          label: l10n.viewAbsence,
+                          onTap: () => onOpenLink(
+                            ChatLinkEntity(
+                              screen: ChatScreen.attendance,
+                              studentId: link.studentId,
+                              itemId: link.itemId,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: ChatOutlineAction(
+                          label: l10n.submitExcuse,
+                          onTap: () => onOpenLink(link),
+                        ),
+                      ),
+                    ],
+                  )
+                else if (link != null)
                   ChatOutlineAction(
                     label: link.screen.label(context),
                     onTap: () => onOpenLink(link),
                   ),
               ],
+              if (item.isAutomated) ChatAutomatedNote(note: item.automatedNote),
               if (onReply != null)
                 Align(
                   alignment: AlignmentDirectional.centerStart,

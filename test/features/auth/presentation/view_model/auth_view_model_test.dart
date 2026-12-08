@@ -27,12 +27,16 @@ void main() {
   late MockCompleteRegisterUseCase completeRegister;
   late MockResetPasswordUseCase resetPassword;
   late MockChangePasswordUseCase changePassword;
+  late MockRegisterWithoutOtpUseCase registerWithoutOtp;
+  late MockCheckResetPhoneUseCase checkResetPhone;
+  late MockResetPasswordWithoutOtpUseCase resetPasswordWithoutOtp;
 
   setUpAll(() {
     provideResultDummy<RegisterEligibilityEntity>();
     provideResultDummy<AuthSessionEntity>();
     provideResultDummy<PhoneVerificationEntity>();
     provideResultDummy<String>();
+    provideResultDummy<bool>();
     provideResultDummy<void>();
   });
 
@@ -44,6 +48,9 @@ void main() {
     completeRegister = MockCompleteRegisterUseCase();
     resetPassword = MockResetPasswordUseCase();
     changePassword = MockChangePasswordUseCase();
+    registerWithoutOtp = MockRegisterWithoutOtpUseCase();
+    checkResetPhone = MockCheckResetPhoneUseCase();
+    resetPasswordWithoutOtp = MockResetPasswordWithoutOtpUseCase();
   });
 
   AuthViewModel build() => AuthViewModel(
@@ -54,6 +61,9 @@ void main() {
     completeRegister,
     resetPassword,
     changePassword,
+    registerWithoutOtp,
+    checkResetPhone,
+    resetPasswordWithoutOtp,
   );
 
   const codeSent = SmsCodeSent(verificationId: 'vid', resendToken: 7);
@@ -557,6 +567,186 @@ void main() {
       act: (viewModel) =>
           viewModel.doAction(const ChangePasswordEvent(changeRequest)),
       expect: () => [isLoadingState, isErrorState<UnauthorizedException>()],
+    );
+  });
+
+  group('signing up without a code (011…)', () {
+    blocTest<AuthViewModel, AuthState>(
+      'no code needed: signed up and in at once (SignedUp), no code sent',
+      setUp: () {
+        when(
+          checkPhone(registerRequest),
+        ).thenAnswer((_) async => const Success(data: eligibleWithoutCode));
+        when(
+          registerWithoutOtp(registerRequest),
+        ).thenAnswer((_) async => Success(data: session));
+      },
+      build: build,
+      act: (viewModel) =>
+          viewModel.doAction(const CheckRegisterPhoneEvent(registerRequest)),
+      expect: () => [
+        isLoadingState,
+        isSuccessState(
+          isA<SignedUp>().having((r) => r.session, 'session', session),
+        ),
+      ],
+      verify: (_) {
+        verifyNever(sendOtp(any, resendToken: anyNamed('resendToken')));
+        verifyNever(completeRegister(any));
+      },
+    );
+
+    blocTest<AuthViewModel, AuthState>(
+      'a code is needed: as before, the code page next (PhoneEligible)',
+      setUp: () => when(
+        checkPhone(registerRequest),
+      ).thenAnswer((_) async => const Success(data: eligibility)),
+      build: build,
+      act: (viewModel) =>
+          viewModel.doAction(const CheckRegisterPhoneEvent(registerRequest)),
+      expect: () => [isLoadingState, isSuccessState(isA<PhoneEligible>())],
+      verify: (_) => verifyNever(registerWithoutOtp(any)),
+    );
+
+    blocTest<AuthViewModel, AuthState>(
+      'has an account already: not signed up again',
+      setUp: () => when(checkPhone(registerRequest)).thenAnswer(
+        (_) async => const Success(
+          data: RegisterEligibilityEntity(
+            phoneMasked: '0101****678',
+            eligible: true,
+            alreadyRegistered: true,
+            otpRequired: false,
+          ),
+        ),
+      ),
+      build: build,
+      act: (viewModel) =>
+          viewModel.doAction(const CheckRegisterPhoneEvent(registerRequest)),
+      expect: () => [
+        isLoadingState,
+        isSuccessState(
+          isA<PhoneEligible>().having(
+            (r) => r.eligibility.alreadyRegistered,
+            'alreadyRegistered',
+            isTrue,
+          ),
+        ),
+      ],
+      verify: (_) => verifyNever(registerWithoutOtp(any)),
+    );
+
+    blocTest<AuthViewModel, AuthState>(
+      'the server wants a code after all (otp_required): the code page',
+      setUp: () {
+        when(
+          checkPhone(registerRequest),
+        ).thenAnswer((_) async => const Success(data: eligibleWithoutCode));
+        when(registerWithoutOtp(any)).thenAnswer(
+          (_) async => const Failure(
+            exception: ServerException(
+              statusCode: 403,
+              code: AuthErrorCodes.otpRequired,
+            ),
+          ),
+        );
+      },
+      build: build,
+      act: (viewModel) =>
+          viewModel.doAction(const CheckRegisterPhoneEvent(registerRequest)),
+      expect: () => [
+        isLoadingState,
+        isSuccessState(
+          isA<PhoneEligible>().having(
+            (r) => r.eligibility.otpRequired,
+            'otpRequired',
+            isTrue,
+          ),
+        ),
+      ],
+    );
+
+    blocTest<AuthViewModel, AuthState>(
+      'any other error (already_registered…): the error',
+      setUp: () {
+        when(
+          checkPhone(registerRequest),
+        ).thenAnswer((_) async => const Success(data: eligibleWithoutCode));
+        when(registerWithoutOtp(any)).thenAnswer(
+          (_) async => const Failure(
+            exception: ServerException(
+              statusCode: 409,
+              code: AuthErrorCodes.alreadyRegistered,
+            ),
+          ),
+        );
+      },
+      build: build,
+      act: (viewModel) =>
+          viewModel.doAction(const CheckRegisterPhoneEvent(registerRequest)),
+      expect: () => [isLoadingState, isErrorState<ServerException>()],
+    );
+  });
+
+  group('CheckResetPhoneEvent', () {
+    for (final otpRequired in [true, false]) {
+      blocTest<AuthViewModel, AuthState>(
+        'otp_required $otpRequired: ResetPhoneChecked, with the number',
+        setUp: () => when(
+          checkResetPhone(phone),
+        ).thenAnswer((_) async => Success(data: otpRequired)),
+        build: build,
+        act: (viewModel) =>
+            viewModel.doAction(const CheckResetPhoneEvent(phone)),
+        expect: () => [
+          isLoadingState,
+          isSuccessState(
+            isA<ResetPhoneChecked>()
+                .having((r) => r.phone, 'phone', phone)
+                .having((r) => r.otpRequired, 'otpRequired', otpRequired),
+          ),
+        ],
+      );
+    }
+
+    blocTest<AuthViewModel, AuthState>(
+      'no account: the error',
+      setUp: () => when(checkResetPhone(any)).thenAnswer(
+        (_) async => const Failure(
+          exception: ServerException(code: AuthErrorCodes.accountNotFound),
+        ),
+      ),
+      build: build,
+      act: (viewModel) => viewModel.doAction(const CheckResetPhoneEvent(phone)),
+      expect: () => [isLoadingState, isErrorState<ServerException>()],
+    );
+  });
+
+  group('ResetPasswordWithoutOtpEvent', () {
+    blocTest<AuthViewModel, AuthState>(
+      'set: PasswordReset',
+      setUp: () => when(
+        resetPasswordWithoutOtp(nationalIdResetRequest),
+      ).thenAnswer((_) async => const Success(data: null)),
+      build: build,
+      act: (viewModel) => viewModel.doAction(
+        const ResetPasswordWithoutOtpEvent(nationalIdResetRequest),
+      ),
+      expect: () => [isLoadingState, isSuccessState(isA<PasswordReset>())],
+    );
+
+    blocTest<AuthViewModel, AuthState>(
+      'the wrong national ID: the error',
+      setUp: () => when(resetPasswordWithoutOtp(any)).thenAnswer(
+        (_) async => const Failure(
+          exception: ServerException(code: AuthErrorCodes.nationalIdIncorrect),
+        ),
+      ),
+      build: build,
+      act: (viewModel) => viewModel.doAction(
+        const ResetPasswordWithoutOtpEvent(nationalIdResetRequest),
+      ),
+      expect: () => [isLoadingState, isErrorState<ServerException>()],
     );
   });
 }

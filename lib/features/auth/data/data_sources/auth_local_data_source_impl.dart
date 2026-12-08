@@ -9,6 +9,7 @@ import 'package:al_mahhaba_school/core/constants/app_constants.dart';
 import 'package:al_mahhaba_school/core/notifications/notification_service.dart';
 import 'package:al_mahhaba_school/core/storage/secure_storage.dart';
 import 'package:al_mahhaba_school/core/storage/shared_pref_helper.dart';
+import 'package:al_mahhaba_school/features/app_version/data/data_sources/app_info_data_source.dart';
 import 'package:al_mahhaba_school/features/auth/data/data_sources/auth_local_data_source.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/client_info_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/parent_model.dart';
@@ -22,6 +23,7 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
     this._prefs,
     this._deviceInfo,
     this._notifications,
+    this._appInfo,
   );
 
   final SecureStorage _secureStorage;
@@ -31,6 +33,9 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   final SharedPrefHelper _prefs;
   final DeviceInfoPlugin _deviceInfo;
   final NotificationService _notifications;
+
+  /// The installed version, sent as `app_version`.
+  final AppInfoDataSource _appInfo;
 
   static const _parentKey = 'parent';
 
@@ -85,6 +90,7 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
       deviceName: await _deviceName(isIos: isIos),
       platform: isIos ? 'ios' : 'android',
       pushToken: await _pushToken(),
+      appVersion: await _appVersion(),
     );
   }
 
@@ -95,6 +101,15 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
       // A Future<String?> for sure, so the timeout can answer null.
       .then<String?>((token) => token)
       .timeout(_pushTokenTimeout, onTimeout: () => null);
+
+  /// e.g. "1.0.3"; null when it can't be read: never blocks signing in.
+  Future<String?> _appVersion() async {
+    try {
+      return await _appInfo.version();
+    } catch (_) {
+      return null;
+    }
+  }
 
   Future<String> _deviceName({required bool isIos}) async {
     try {

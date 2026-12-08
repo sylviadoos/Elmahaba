@@ -12,13 +12,16 @@ import 'package:al_mahhaba_school/features/auth/data/models/auth_session_model.d
 import 'package:al_mahhaba_school/features/auth/data/models/change_password_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/complete_register_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/login_request_model.dart';
+import 'package:al_mahhaba_school/features/auth/data/models/national_id_reset_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/parent_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/register_request_model.dart';
+import 'package:al_mahhaba_school/features/auth/data/models/register_without_otp_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/reset_password_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/auth_session_entity.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/change_password_request_entity.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/complete_register_request_entity.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/login_request_entity.dart';
+import 'package:al_mahhaba_school/features/auth/domain/entities/national_id_reset_request_entity.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/parent_entity.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/phone_verification_entity.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/register_eligibility_entity.dart';
@@ -135,6 +138,33 @@ class AuthRepoImpl implements AuthRepo {
     // The parent logs in next, which keeps a token: this one isn't.
     return session;
   });
+
+  @override
+  Future<Result<AuthSessionEntity>> registerWithoutOtp(
+    RegisterRequestEntity request,
+  ) => Result.guard(() async {
+    final session = await _remoteDataSource.registerWithoutOtp(
+      RegisterWithoutOtpRequestModel.fromEntity(
+        request,
+        client: await _localDataSource.clientInfo(),
+      ),
+    );
+    // No code to type, so no Log in after it either: signed in now.
+    return _signedIn(session, phone: request.phone);
+  });
+
+  @override
+  Future<Result<bool>> checkResetPhone(String phone) =>
+      Result.guard(() => _remoteDataSource.checkResetPhone(phone));
+
+  @override
+  Future<Result<void>> resetPasswordWithoutOtp(
+    NationalIdResetRequestEntity request,
+  ) => Result.guard(
+    () => _remoteDataSource.resetPasswordWithoutOtp(
+      NationalIdResetRequestModel.fromEntity(request),
+    ),
+  );
 
   @override
   Future<Result<void>> resetPassword(ResetPasswordRequestEntity request) =>

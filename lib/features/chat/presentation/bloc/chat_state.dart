@@ -106,12 +106,21 @@ class ChatState extends Equatable {
     return page != null && page.canSend && (shownIndex >= 0 || showsAll);
   }
 
-  /// [item] shows "Reply".
+  /// [item] shows "Reply". Never on an absence or another attendance
+  /// record, whatever the school sends: an excuse answers an absence, not
+  /// a message.
   bool canReplyTo(ChatItemEntity item) =>
       canWrite &&
       item.canReply &&
       !item.isDeleted &&
+      !_noReplyScreens.contains(item.link?.screen) &&
       !noReply.contains(item.key);
+
+  /// The records no one replies to.
+  static const Set<ChatScreen> _noReplyScreens = {
+    ChatScreen.attendance,
+    ChatScreen.absence,
+  };
 
   /// Another file fits, by count and by total size.
   bool get canAttachMore => attachments.canAddMore;

@@ -76,19 +76,15 @@ class AttendanceEventsSection extends StatelessWidget {
     final absence = excuses?.on(record.date);
     final excuse = absence?.excuse;
 
-    // An excuse sent: where it stands. One that can be sent: until when.
+    // An excuse sent: where it stands. One that can be sent: the button.
     final (detail, actionLabel, onAction) = switch (absence) {
       _ when excuse != null => (
         l10n.excuseStatusLine(excuse.status.label(context)),
         l10n.viewExcuse,
         () => onOpenExcuse(excuse.id),
       ),
-      ExcusableAbsenceEntity(canSubmit: true, :final submitUntil) => (
-        [
-          reasonText,
-          if (submitUntil != null)
-            l10n.excuseSubmitBy(submitUntil.excuseDayLabel(context)),
-        ].join(' · '),
+      ExcusableAbsenceEntity(canSubmit: true) => (
+        reasonText,
         l10n.submitExcuse,
         () => onSubmitExcuse(absence),
       ),

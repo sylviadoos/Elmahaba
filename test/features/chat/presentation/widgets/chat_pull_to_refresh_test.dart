@@ -18,24 +18,22 @@ void main() {
 
   /// The chat's list as the page has it: reversed, the newest at the
   /// bottom, where it opens.
-  Future<void> pump(WidgetTester tester, {int items = 40}) =>
-      tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ChatPullToRefresh(
-              onRefresh: () => asked++,
-              child: ListView.builder(
-                controller: scroll,
-                reverse: true,
-                physics: const AlwaysScrollableScrollPhysics(),
-                itemCount: items,
-                itemBuilder: (_, i) =>
-                    SizedBox(height: 60, child: Text('item $i')),
-              ),
-            ),
+  Future<void> pump(WidgetTester tester, {int items = 40}) => tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: ChatPullToRefresh(
+          onRefresh: () => asked++,
+          child: ListView.builder(
+            controller: scroll,
+            reverse: true,
+            physics: const AlwaysScrollableScrollPhysics(),
+            itemCount: items,
+            itemBuilder: (_, i) => SizedBox(height: 60, child: Text('item $i')),
           ),
         ),
-      );
+      ),
+    ),
+  );
 
   /// The finger up: past the newest, at the bottom.
   const pastNewest = Offset(0, -300);

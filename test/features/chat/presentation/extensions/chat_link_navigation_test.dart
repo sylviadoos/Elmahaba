@@ -6,6 +6,18 @@ import 'package:al_mahhaba_school/config/routes/app_routes.dart';
 import 'package:al_mahhaba_school/features/chat/domain/entities/chat_link_entity.dart';
 import 'package:al_mahhaba_school/features/chat/domain/entities/chat_screen.dart';
 import 'package:al_mahhaba_school/features/chat/presentation/extensions/chat_link_navigation.dart';
+import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_details_entity.dart';
+import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_status.dart';
+
+/// As the school has it once sent.
+const _sent = ExcuseDetailsEntity(
+  id: 37,
+  attendanceId: 5521,
+  status: ExcuseStatus.submitted,
+  submittedByYou: true,
+  canAddDocuments: false,
+  maxDocuments: 5,
+);
 
 void main() {
   /// The chat, with Attendance and an excuse's page behind it, each saying
@@ -28,6 +40,18 @@ void main() {
         GoRoute(
           path: AppRoutes.attendance,
           builder: (_, _) => const Text('Attendance'),
+        ),
+        // The form for an absence: "Send" pops the excuse, as sent.
+        GoRoute(
+          path: AppRoutes.absenceExcuse,
+          builder: (context, state) => TextButton(
+            onPressed: () => context.pop(_sent),
+            child: Text(
+              'Excuse for '
+              '${state.pathParameters['id']} '
+              'of ${state.pathParameters['childId']}',
+            ),
+          ),
         ),
         GoRoute(
           path: AppRoutes.excuseDetails,
@@ -77,7 +101,7 @@ void main() {
     expect(find.text('Attendance'), findsOneWidget);
   });
 
-  testWidgets('an absence: Attendance, as before', (tester) async {
+  testWidgets('a day recorded: Attendance, as before', (tester) async {
     await tapLink(
       tester,
       const ChatLinkEntity(
@@ -85,6 +109,43 @@ void main() {
         studentId: 1208,
         itemId: 5521,
       ),
+    );
+
+    expect(find.text('Attendance'), findsOneWidget);
+  });
+
+  testWidgets('an absence: the excuse for that day, of its child', (
+    tester,
+  ) async {
+    await tapLink(
+      tester,
+      const ChatLinkEntity(
+        screen: ChatScreen.absence,
+        studentId: 1208,
+        itemId: 5521,
+      ),
+    );
+
+    expect(find.text('Excuse for 5521 of 1208'), findsOneWidget);
+  });
+
+  testWidgets('the excuse sent for it: opened', (tester) async {
+    await tapLink(
+      tester,
+      const ChatLinkEntity(screen: ChatScreen.absence, itemId: 5521),
+      studentId: 1209,
+    );
+
+    await tester.tap(find.text('Excuse for 5521 of 1209'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Excuse 37 of 1209'), findsOneWidget);
+  });
+
+  testWidgets('an absence without its record: Attendance', (tester) async {
+    await tapLink(
+      tester,
+      const ChatLinkEntity(screen: ChatScreen.absence, studentId: 1208),
     );
 
     expect(find.text('Attendance'), findsOneWidget);

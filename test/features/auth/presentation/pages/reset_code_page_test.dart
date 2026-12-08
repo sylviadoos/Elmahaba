@@ -53,6 +53,25 @@ void main() {
     );
   });
 
+  testWidgets('the school changed the number: its message as sent, stays', (
+    tester,
+  ) async {
+    const message = 'This number is no longer on your account.';
+    when(harness.sendOtp(any, resendToken: anyNamed('resendToken'))).thenAnswer(
+      (_) async => const Failure(
+        exception: ServerException(
+          statusCode: 404,
+          code: AuthErrorCodes.phoneNoLongerRegistered,
+          message: message,
+        ),
+      ),
+    );
+    await harness.pump(tester, AppRoutes.resetCode, page);
+
+    expect(find.text(message), findsOneWidget);
+    expect(find.byType(ResetCodePage), findsOneWidget);
+  });
+
   testWidgets("the right code: the new password page, with Firebase's proof", (
     tester,
   ) async {

@@ -103,6 +103,30 @@ void main() {
     verifyNever(harness.parentViewModel.doAction(any));
   });
 
+  testWidgets('the school changed the number: its message as sent, stays', (
+    tester,
+  ) async {
+    const message =
+        'رقم الهاتف ده لم يعد مسجلًا على حسابك. برجاء تسجيل الدخول باستخدام '
+        'رقم الهاتف الجديد، أو التواصل مع المدرسة للمساعدة.';
+    when(harness.login(any)).thenAnswer(
+      (_) async => const Failure(
+        exception: ServerException(
+          statusCode: 404,
+          code: AuthErrorCodes.phoneNoLongerRegistered,
+          message: message,
+        ),
+      ),
+    );
+    await harness.pump(tester, AppRoutes.login, const LoginPage());
+    await fillIn(tester);
+    await logIn(tester);
+
+    expect(find.text(message), findsOneWidget);
+    expect(find.byType(LoginPage), findsOneWidget);
+    verifyNever(harness.parentViewModel.doAction(any));
+  });
+
   group('too many wrong passwords', () {
     void locked({Object? retryAfter = 300}) =>
         when(harness.login(any)).thenAnswer(

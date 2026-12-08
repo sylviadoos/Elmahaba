@@ -72,6 +72,7 @@ abstract final class AppIcons {
   static const String eyeVision = '${AppAssets.icons}/ic_eye_vision.svg';
   static const String file = '${AppAssets.icons}/ic_file.svg';
   static const String fileReport = '${AppAssets.icons}/ic_file_report.svg';
+  static const String fingerprint = '${AppAssets.icons}/ic_fingerprint.svg';
   static const String globeLanguage =
       '${AppAssets.icons}/ic_globe_language.svg';
   static const String graduationCap =
@@ -127,6 +128,9 @@ abstract final class AppLottie {
   static const String onboarding3Fees =
       '${AppAssets.lottie}/onboarding_3_fees.json';
   static const String splash = '${AppAssets.lottie}/splash.json';
+
+  /// A phone downloading the update, looping.
+  static const String update = '${AppAssets.lottie}/almahabbah_update.json';
 }
 
 /// Font family names — must match `family:` in pubspec.yaml.

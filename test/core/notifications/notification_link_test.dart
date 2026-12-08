@@ -46,7 +46,7 @@ void main() {
         ('complaint', ChatScreen.complaint),
         ('complaints', ChatScreen.complaint),
         (' homework ', ChatScreen.homework),
-        ('absence', ChatScreen.attendance),
+        ('absence', ChatScreen.absence),
         ('announcement', ChatScreen.announcements),
         ('Announcements', ChatScreen.announcements),
       ]) {
@@ -80,7 +80,7 @@ void main() {
       );
     });
 
-    test('an absence is still Attendance', () {
+    test('a day recorded, not said to be an absence: Attendance', () {
       expect(
         notificationLink(const {
           'screen': 'attendance',
@@ -89,6 +89,25 @@ void main() {
         ChatScreen.attendance,
       );
     });
+  });
+
+  test('an absence: an excuse for that day, the record in item_id', () {
+    for (final data in const [
+      {'screen': 'attendance', 'attendance_status': 'absent'},
+      {'screen': 'attendance', 'status': 'Absent'},
+      {'screen': 'attendance', 'item_type': 'absence'},
+      {'screen': 'absence'},
+    ]) {
+      final link = notificationLink({
+        ...data,
+        'item_id': '5521',
+        'student_id': '1208',
+      });
+
+      expect(link?.screen, ChatScreen.absence, reason: '$data');
+      expect(link?.itemId, 5521);
+      expect(link?.studentId, 1208);
+    }
   });
 
   group('the ids, which Firebase sends as text', () {

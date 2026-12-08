@@ -16,8 +16,10 @@ import 'package:al_mahhaba_school/features/auth/domain/entities/complete_registe
     as _i17;
 import 'package:al_mahhaba_school/features/auth/domain/entities/login_request_entity.dart'
     as _i12;
+import 'package:al_mahhaba_school/features/auth/domain/entities/national_id_reset_request_entity.dart'
+    as _i25;
 import 'package:al_mahhaba_school/features/auth/domain/entities/parent_entity.dart'
-    as _i24;
+    as _i28;
 import 'package:al_mahhaba_school/features/auth/domain/entities/phone_verification_entity.dart'
     as _i14;
 import 'package:al_mahhaba_school/features/auth/domain/entities/register_eligibility_entity.dart'
@@ -30,35 +32,41 @@ import 'package:al_mahhaba_school/features/auth/domain/use_cases/change_password
     as _i20;
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/check_register_phone_use_case.dart'
     as _i4;
+import 'package:al_mahhaba_school/features/auth/domain/use_cases/check_reset_phone_use_case.dart'
+    as _i23;
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/complete_register_use_case.dart'
     as _i16;
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/get_saved_parent_use_case.dart'
-    as _i23;
+    as _i27;
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/login_use_case.dart'
     as _i10;
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/logout_use_case.dart'
+    as _i26;
+import 'package:al_mahhaba_school/features/auth/domain/use_cases/register_without_otp_use_case.dart'
     as _i22;
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/reset_password_use_case.dart'
     as _i18;
+import 'package:al_mahhaba_school/features/auth/domain/use_cases/reset_password_without_otp_use_case.dart'
+    as _i24;
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/send_otp_use_case.dart'
     as _i13;
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/verify_otp_use_case.dart'
     as _i15;
 import 'package:al_mahhaba_school/features/auth/presentation/view_model/parent_event.dart'
-    as _i26;
-import 'package:al_mahhaba_school/features/auth/presentation/view_model/parent_view_model.dart'
-    as _i25;
-import 'package:al_mahhaba_school/features/chat/presentation/bloc/chat_unread_bloc.dart'
     as _i30;
-import 'package:al_mahhaba_school/features/chat/presentation/bloc/chat_unread_intent.dart'
-    as _i31;
-import 'package:al_mahhaba_school/features/children/presentation/view_model/children_event.dart'
+import 'package:al_mahhaba_school/features/auth/presentation/view_model/parent_view_model.dart'
     as _i29;
+import 'package:al_mahhaba_school/features/chat/presentation/bloc/chat_unread_bloc.dart'
+    as _i34;
+import 'package:al_mahhaba_school/features/chat/presentation/bloc/chat_unread_intent.dart'
+    as _i35;
+import 'package:al_mahhaba_school/features/children/presentation/view_model/children_event.dart'
+    as _i33;
 import 'package:al_mahhaba_school/features/children/presentation/view_model/children_state.dart'
     as _i3;
 import 'package:al_mahhaba_school/features/children/presentation/view_model/children_view_model.dart'
-    as _i28;
-import 'package:flutter_bloc/flutter_bloc.dart' as _i27;
+    as _i32;
+import 'package:flutter_bloc/flutter_bloc.dart' as _i31;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i9;
 
@@ -301,10 +309,90 @@ class MockChangePasswordUseCase extends _i1.Mock
           as _i5.Future<_i6.Result<void>>);
 }
 
+/// A class which mocks [RegisterWithoutOtpUseCase].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockRegisterWithoutOtpUseCase extends _i1.Mock
+    implements _i22.RegisterWithoutOtpUseCase {
+  @override
+  _i5.Future<_i6.Result<_i11.AuthSessionEntity>> call(
+    _i8.RegisterRequestEntity? request,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#call, [request]),
+            returnValue: _i5.Future<_i6.Result<_i11.AuthSessionEntity>>.value(
+              _i9.dummyValue<_i6.Result<_i11.AuthSessionEntity>>(
+                this,
+                Invocation.method(#call, [request]),
+              ),
+            ),
+            returnValueForMissingStub:
+                _i5.Future<_i6.Result<_i11.AuthSessionEntity>>.value(
+                  _i9.dummyValue<_i6.Result<_i11.AuthSessionEntity>>(
+                    this,
+                    Invocation.method(#call, [request]),
+                  ),
+                ),
+          )
+          as _i5.Future<_i6.Result<_i11.AuthSessionEntity>>);
+}
+
+/// A class which mocks [CheckResetPhoneUseCase].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockCheckResetPhoneUseCase extends _i1.Mock
+    implements _i23.CheckResetPhoneUseCase {
+  @override
+  _i5.Future<_i6.Result<bool>> call(String? phone) =>
+      (super.noSuchMethod(
+            Invocation.method(#call, [phone]),
+            returnValue: _i5.Future<_i6.Result<bool>>.value(
+              _i9.dummyValue<_i6.Result<bool>>(
+                this,
+                Invocation.method(#call, [phone]),
+              ),
+            ),
+            returnValueForMissingStub: _i5.Future<_i6.Result<bool>>.value(
+              _i9.dummyValue<_i6.Result<bool>>(
+                this,
+                Invocation.method(#call, [phone]),
+              ),
+            ),
+          )
+          as _i5.Future<_i6.Result<bool>>);
+}
+
+/// A class which mocks [ResetPasswordWithoutOtpUseCase].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockResetPasswordWithoutOtpUseCase extends _i1.Mock
+    implements _i24.ResetPasswordWithoutOtpUseCase {
+  @override
+  _i5.Future<_i6.Result<void>> call(
+    _i25.NationalIdResetRequestEntity? request,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#call, [request]),
+            returnValue: _i5.Future<_i6.Result<void>>.value(
+              _i9.dummyValue<_i6.Result<void>>(
+                this,
+                Invocation.method(#call, [request]),
+              ),
+            ),
+            returnValueForMissingStub: _i5.Future<_i6.Result<void>>.value(
+              _i9.dummyValue<_i6.Result<void>>(
+                this,
+                Invocation.method(#call, [request]),
+              ),
+            ),
+          )
+          as _i5.Future<_i6.Result<void>>);
+}
+
 /// A class which mocks [LogoutUseCase].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockLogoutUseCase extends _i1.Mock implements _i22.LogoutUseCase {
+class MockLogoutUseCase extends _i1.Mock implements _i26.LogoutUseCase {
   @override
   _i5.Future<_i6.Result<void>> call() =>
       (super.noSuchMethod(
@@ -329,21 +417,21 @@ class MockLogoutUseCase extends _i1.Mock implements _i22.LogoutUseCase {
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockGetSavedParentUseCase extends _i1.Mock
-    implements _i23.GetSavedParentUseCase {
+    implements _i27.GetSavedParentUseCase {
   @override
-  _i5.Future<_i24.ParentEntity?> call() =>
+  _i5.Future<_i28.ParentEntity?> call() =>
       (super.noSuchMethod(
             Invocation.method(#call, []),
-            returnValue: _i5.Future<_i24.ParentEntity?>.value(),
-            returnValueForMissingStub: _i5.Future<_i24.ParentEntity?>.value(),
+            returnValue: _i5.Future<_i28.ParentEntity?>.value(),
+            returnValueForMissingStub: _i5.Future<_i28.ParentEntity?>.value(),
           )
-          as _i5.Future<_i24.ParentEntity?>);
+          as _i5.Future<_i28.ParentEntity?>);
 }
 
 /// A class which mocks [ParentViewModel].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockParentViewModel extends _i1.Mock implements _i25.ParentViewModel {
+class MockParentViewModel extends _i1.Mock implements _i29.ParentViewModel {
   @override
   _i5.Stream<void> get navigationStream =>
       (super.noSuchMethod(
@@ -354,29 +442,29 @@ class MockParentViewModel extends _i1.Mock implements _i25.ParentViewModel {
           as _i5.Stream<void>);
 
   @override
-  _i2.BaseState<_i24.ParentEntity> get state =>
+  _i2.BaseState<_i28.ParentEntity> get state =>
       (super.noSuchMethod(
             Invocation.getter(#state),
-            returnValue: _FakeBaseState_0<_i24.ParentEntity>(
+            returnValue: _FakeBaseState_0<_i28.ParentEntity>(
               this,
               Invocation.getter(#state),
             ),
-            returnValueForMissingStub: _FakeBaseState_0<_i24.ParentEntity>(
+            returnValueForMissingStub: _FakeBaseState_0<_i28.ParentEntity>(
               this,
               Invocation.getter(#state),
             ),
           )
-          as _i2.BaseState<_i24.ParentEntity>);
+          as _i2.BaseState<_i28.ParentEntity>);
 
   @override
-  _i5.Stream<_i2.BaseState<_i24.ParentEntity>> get stream =>
+  _i5.Stream<_i2.BaseState<_i28.ParentEntity>> get stream =>
       (super.noSuchMethod(
             Invocation.getter(#stream),
-            returnValue: _i5.Stream<_i2.BaseState<_i24.ParentEntity>>.empty(),
+            returnValue: _i5.Stream<_i2.BaseState<_i28.ParentEntity>>.empty(),
             returnValueForMissingStub:
-                _i5.Stream<_i2.BaseState<_i24.ParentEntity>>.empty(),
+                _i5.Stream<_i2.BaseState<_i28.ParentEntity>>.empty(),
           )
-          as _i5.Stream<_i2.BaseState<_i24.ParentEntity>>);
+          as _i5.Stream<_i2.BaseState<_i28.ParentEntity>>);
 
   @override
   bool get isClosed =>
@@ -388,7 +476,7 @@ class MockParentViewModel extends _i1.Mock implements _i25.ParentViewModel {
           as bool);
 
   @override
-  _i5.Future<void> doAction(_i26.ParentEvent? event) =>
+  _i5.Future<void> doAction(_i30.ParentEvent? event) =>
       (super.noSuchMethod(
             Invocation.method(#doAction, [event]),
             returnValue: _i5.Future<void>.value(),
@@ -412,13 +500,13 @@ class MockParentViewModel extends _i1.Mock implements _i25.ParentViewModel {
           as _i5.Future<void>);
 
   @override
-  void emit(_i2.BaseState<_i24.ParentEntity>? state) => super.noSuchMethod(
+  void emit(_i2.BaseState<_i28.ParentEntity>? state) => super.noSuchMethod(
     Invocation.method(#emit, [state]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onChange(_i27.Change<_i2.BaseState<_i24.ParentEntity>>? change) =>
+  void onChange(_i31.Change<_i2.BaseState<_i28.ParentEntity>>? change) =>
       super.noSuchMethod(
         Invocation.method(#onChange, [change]),
         returnValueForMissingStub: null,
@@ -440,7 +528,7 @@ class MockParentViewModel extends _i1.Mock implements _i25.ParentViewModel {
 /// A class which mocks [ChildrenViewModel].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockChildrenViewModel extends _i1.Mock implements _i28.ChildrenViewModel {
+class MockChildrenViewModel extends _i1.Mock implements _i32.ChildrenViewModel {
   @override
   _i5.Stream<void> get navigationStream =>
       (super.noSuchMethod(
@@ -481,7 +569,7 @@ class MockChildrenViewModel extends _i1.Mock implements _i28.ChildrenViewModel {
           as bool);
 
   @override
-  _i5.Future<void> doAction(_i29.ChildrenEvent? event) =>
+  _i5.Future<void> doAction(_i33.ChildrenEvent? event) =>
       (super.noSuchMethod(
             Invocation.method(#doAction, [event]),
             returnValue: _i5.Future<void>.value(),
@@ -511,7 +599,7 @@ class MockChildrenViewModel extends _i1.Mock implements _i28.ChildrenViewModel {
   );
 
   @override
-  void onChange(_i27.Change<_i3.ChildrenState>? change) => super.noSuchMethod(
+  void onChange(_i31.Change<_i3.ChildrenState>? change) => super.noSuchMethod(
     Invocation.method(#onChange, [change]),
     returnValueForMissingStub: null,
   );
@@ -532,7 +620,7 @@ class MockChildrenViewModel extends _i1.Mock implements _i28.ChildrenViewModel {
 /// A class which mocks [ChatUnreadBloc].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockChatUnreadBloc extends _i1.Mock implements _i30.ChatUnreadBloc {
+class MockChatUnreadBloc extends _i1.Mock implements _i34.ChatUnreadBloc {
   @override
   bool get isClosed =>
       (super.noSuchMethod(
@@ -570,13 +658,13 @@ class MockChatUnreadBloc extends _i1.Mock implements _i30.ChatUnreadBloc {
           as _i5.Future<void>);
 
   @override
-  void add(_i31.ChatUnreadIntent? event) => super.noSuchMethod(
+  void add(_i35.ChatUnreadIntent? event) => super.noSuchMethod(
     Invocation.method(#add, [event]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onEvent(_i31.ChatUnreadIntent? event) => super.noSuchMethod(
+  void onEvent(_i35.ChatUnreadIntent? event) => super.noSuchMethod(
     Invocation.method(#onEvent, [event]),
     returnValueForMissingStub: null,
   );
@@ -588,16 +676,16 @@ class MockChatUnreadBloc extends _i1.Mock implements _i30.ChatUnreadBloc {
   );
 
   @override
-  void on<E extends _i31.ChatUnreadIntent>(
-    _i27.EventHandler<E, int>? handler, {
-    _i27.EventTransformer<E>? transformer,
+  void on<E extends _i35.ChatUnreadIntent>(
+    _i31.EventHandler<E, int>? handler, {
+    _i31.EventTransformer<E>? transformer,
   }) => super.noSuchMethod(
     Invocation.method(#on, [handler], {#transformer: transformer}),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onTransition(_i27.Transition<_i31.ChatUnreadIntent, int>? transition) =>
+  void onTransition(_i31.Transition<_i35.ChatUnreadIntent, int>? transition) =>
       super.noSuchMethod(
         Invocation.method(#onTransition, [transition]),
         returnValueForMissingStub: null,
@@ -605,7 +693,7 @@ class MockChatUnreadBloc extends _i1.Mock implements _i30.ChatUnreadBloc {
 
   @override
   void onDone(
-    _i31.ChatUnreadIntent? event, [
+    _i35.ChatUnreadIntent? event, [
     Object? error,
     StackTrace? stackTrace,
   ]) => super.noSuchMethod(
@@ -614,7 +702,7 @@ class MockChatUnreadBloc extends _i1.Mock implements _i30.ChatUnreadBloc {
   );
 
   @override
-  void onChange(_i27.Change<int>? change) => super.noSuchMethod(
+  void onChange(_i31.Change<int>? change) => super.noSuchMethod(
     Invocation.method(#onChange, [change]),
     returnValueForMissingStub: null,
   );

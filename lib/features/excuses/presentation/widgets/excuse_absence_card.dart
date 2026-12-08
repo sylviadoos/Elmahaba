@@ -9,8 +9,7 @@ import 'package:al_mahhaba_school/core/widgets/icon_box.dart';
 import 'package:al_mahhaba_school/features/excuses/domain/entities/excusable_absence_entity.dart';
 import 'package:al_mahhaba_school/features/excuses/presentation/extensions/excuse_labels.dart';
 
-/// The absence an excuse is for: its day, the reason the school has, and
-/// the last day to send it.
+/// The absence an excuse is for: its day and the reason the school has.
 class ExcuseAbsenceCard extends StatelessWidget {
   const ExcuseAbsenceCard({super.key, required this.absence});
 
@@ -21,7 +20,6 @@ class ExcuseAbsenceCard extends StatelessWidget {
     final l10n = context.l10n;
     final textTheme = context.textTheme;
     final reason = absence.absenceReason;
-    final until = absence.submitUntil;
 
     return Container(
       padding: EdgeInsets.all(14.r),
@@ -60,15 +58,6 @@ class ExcuseAbsenceCard extends StatelessWidget {
                     style: textTheme.bodySmall?.copyWith(
                       fontSize: 13.sp,
                       color: AppColors.slate,
-                    ),
-                  ),
-                if (until != null)
-                  Text(
-                    l10n.excuseSubmitUntil(until.excuseDayLabel(context)),
-                    style: textTheme.bodySmall?.copyWith(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.mahabbahRed,
                     ),
                   ),
               ],

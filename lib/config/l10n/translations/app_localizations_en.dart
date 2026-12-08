@@ -1034,7 +1034,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medicalExcuse => 'Medical excuse';
 
   @override
+  String get viewAbsence => 'View absence';
+
+  @override
   String get submitExcuse => 'Submit excuse';
+
+  @override
+  String get submitExcuses => 'Submit excuses';
 
   @override
   String get viewExcuse => 'View excuse';
@@ -1042,11 +1048,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String excuseStatusLine(String status) {
     return 'Medical excuse · $status';
-  }
-
-  @override
-  String excuseSubmitBy(String date) {
-    return 'Excuse by $date';
   }
 
   @override
@@ -1064,11 +1065,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String excuseForAbsence(String date) {
     return 'For the absence on $date';
-  }
-
-  @override
-  String excuseSubmitUntil(String date) {
-    return 'You can send it until $date.';
   }
 
   @override
@@ -1412,6 +1408,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateLater => 'Later';
+
+  @override
+  String get chatAutomated => 'Automatic message';
+
+  @override
+  String get chatAutomatedNote =>
+      'An automatic message from the system, not a reply to your messages.';
+
+  @override
+  String get updateToContinue => 'Update the app to continue';
+
+  @override
+  String get updateNowFull => 'Update now';
+
+  @override
+  String get yourVersion => 'Your version';
+
+  @override
+  String get newVersion => 'New version';
+
+  @override
+  String updateOpensStore(String store) {
+    return '$store will open to download the update';
+  }
+
+  @override
+  String newVersionBadge(String version) {
+    return 'NEW · v$version';
+  }
 
   @override
   String homeworkCount(int count) {
@@ -1890,4 +1915,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get invalidPhoneNumber =>
       'This mobile number doesn’t look right. Check it and try again.';
+
+  @override
+  String get appLock => 'Fingerprint unlock';
+
+  @override
+  String get appLockedTitle => 'The app is locked';
+
+  @override
+  String get appLockedMessage =>
+      'Unlock it with your fingerprint, or your phone’s pattern or PIN.';
+
+  @override
+  String appLockHello(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get unlockApp => 'Unlock';
+
+  @override
+  String get unlockAppPromptTitle => 'Unlock Al Mahabbah';
+
+  @override
+  String get unlockAppPromptReason =>
+      'Use your fingerprint or your phone’s screen lock';
+
+  @override
+  String get appLockTryLater =>
+      'Too many tries. Use your phone’s pattern or PIN, or try again in a moment.';
+
+  @override
+  String get appLockNoScreenLock =>
+      'Set up a screen lock on your phone first: a fingerprint, pattern or PIN.';
+
+  @override
+  String get parentNationalId => 'Parent\'s national ID';
+
+  @override
+  String get parentNationalIdNote => 'Yours, as the school has it.';
+
+  @override
+  String get nationalIdResetSubtitle =>
+      'Enter your national ID, then choose a new password.';
 }

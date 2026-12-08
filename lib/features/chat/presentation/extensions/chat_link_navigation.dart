@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:al_mahhaba_school/config/routes/app_routes.dart';
 import 'package:al_mahhaba_school/features/chat/domain/entities/chat_link_entity.dart';
 import 'package:al_mahhaba_school/features/chat/domain/entities/chat_screen.dart';
+import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_details_entity.dart';
+import 'package:al_mahhaba_school/features/excuses/presentation/excuse_args.dart';
 import 'package:al_mahhaba_school/features/homework/presentation/homework_args.dart';
 
 extension ChatLinkNavigation on BuildContext {
@@ -22,6 +24,24 @@ extension ChatLinkRouting on GoRouter {
     switch (link.screen) {
       case ChatScreen.attendance:
         go(AppRoutes.attendance);
+      // An excuse for the day it names (the one sent, if any), opened once
+      // sent; Attendance without the day or its child.
+      case ChatScreen.absence:
+        final attendanceId = link.itemId;
+        final childId = link.studentId ?? studentId;
+        if (attendanceId == null || childId == null) {
+          go(AppRoutes.attendance);
+        } else {
+          push<ExcuseDetailsEntity>(
+            AppRoutes.absenceExcuseOf(childId, attendanceId),
+          ).then((sent) {
+            if (sent == null) return;
+            push(
+              AppRoutes.excuseDetailsOf(childId, sent.id),
+              extra: ExcuseDetailsArgs(shown: sent),
+            );
+          });
+        }
       // The excuse it names, on its own page; Attendance, where excuses
       // are, without its id or its child's.
       case ChatScreen.excuse:

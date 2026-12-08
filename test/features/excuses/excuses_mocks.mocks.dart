@@ -7,6 +7,8 @@
 import 'dart:async' as _i3;
 
 import 'package:al_mahhaba_school/core/base/result.dart' as _i4;
+import 'package:al_mahhaba_school/features/excuses/domain/entities/excusable_absences_entity.dart'
+    as _i16;
 import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_details_entity.dart'
     as _i5;
 import 'package:al_mahhaba_school/features/excuses/domain/entities/excuse_document_entity.dart'
@@ -19,6 +21,8 @@ import 'package:al_mahhaba_school/features/excuses/domain/use_cases/add_excuse_d
     as _i7;
 import 'package:al_mahhaba_school/features/excuses/domain/use_cases/download_excuse_document_use_case.dart'
     as _i8;
+import 'package:al_mahhaba_school/features/excuses/domain/use_cases/get_excusable_absences_use_case.dart'
+    as _i15;
 import 'package:al_mahhaba_school/features/excuses/domain/use_cases/get_excuse_details_use_case.dart'
     as _i2;
 import 'package:al_mahhaba_school/features/excuses/domain/use_cases/get_excuse_types_use_case.dart'
@@ -216,4 +220,34 @@ class MockSubmitExcuseUseCase extends _i1.Mock
                 ),
           )
           as _i3.Future<_i4.Result<_i5.ExcuseDetailsEntity>>);
+}
+
+/// A class which mocks [GetExcusableAbsencesUseCase].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetExcusableAbsencesUseCase extends _i1.Mock
+    implements _i15.GetExcusableAbsencesUseCase {
+  @override
+  _i3.Future<_i4.Result<_i16.ExcusableAbsencesEntity>> call(
+    int? childId, {
+    DateTime? date,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#call, [childId], {#date: date}),
+            returnValue:
+                _i3.Future<_i4.Result<_i16.ExcusableAbsencesEntity>>.value(
+                  _i6.dummyValue<_i4.Result<_i16.ExcusableAbsencesEntity>>(
+                    this,
+                    Invocation.method(#call, [childId], {#date: date}),
+                  ),
+                ),
+            returnValueForMissingStub:
+                _i3.Future<_i4.Result<_i16.ExcusableAbsencesEntity>>.value(
+                  _i6.dummyValue<_i4.Result<_i16.ExcusableAbsencesEntity>>(
+                    this,
+                    Invocation.method(#call, [childId], {#date: date}),
+                  ),
+                ),
+          )
+          as _i3.Future<_i4.Result<_i16.ExcusableAbsencesEntity>>);
 }

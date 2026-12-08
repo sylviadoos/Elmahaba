@@ -10,6 +10,8 @@ import 'package:al_mahhaba_school/features/auth/data/models/register_eligibility
 import 'package:al_mahhaba_school/features/auth/domain/auth_error_codes.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/pages/register_page.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/view_model/auth_state.dart';
+import 'package:al_mahhaba_school/features/auth/presentation/view_model/parent_event.dart';
+import 'package:al_mahhaba_school/features/children/presentation/view_model/children_event.dart';
 
 import '../../../../helpers/form_helpers.dart';
 import '../../auth_fixtures.dart';
@@ -178,5 +180,96 @@ void main() {
     await tester.settle();
 
     expect(find.text(AppRoutes.login), findsOneWidget);
+  });
+
+  group('a number that gets no code (011…)', () {
+    setUp(
+      () => when(
+        harness.checkPhone(any),
+      ).thenAnswer((_) async => const Success(data: eligibleWithoutCode)),
+    );
+
+    testWidgets('signed up and in: the saved parent and children, Home — '
+        'no code page', (tester) async {
+      when(
+        harness.registerWithoutOtp(any),
+      ).thenAnswer((_) async => Success(data: session));
+      await harness.pump(tester, AppRoutes.register, const RegisterPage());
+      await fillIn(tester);
+      await agree(tester);
+      await createAccount(tester);
+
+      verify(harness.registerWithoutOtp(registerRequest)).called(1);
+      verify(
+        harness.parentViewModel.doAction(argThat(isA<ShowSavedParentEvent>())),
+      ).called(1);
+      verify(
+        harness.childrenViewModel.doAction(
+          argThat(isA<ShowSavedChildrenEvent>()),
+        ),
+      ).called(1);
+      expect(find.text(AppRoutes.home), findsOneWidget);
+      expect(find.text(AppRoutes.otp), findsNothing);
+    });
+
+    testWidgets('has an account already: why, then Log in', (tester) async {
+      when(harness.registerWithoutOtp(any)).thenAnswer(
+        (_) async => const Failure(
+          exception: ServerException(
+            statusCode: 409,
+            code: AuthErrorCodes.alreadyRegistered,
+            message: 'This number already has an account.',
+          ),
+        ),
+      );
+      await harness.pump(tester, AppRoutes.register, const RegisterPage());
+      await fillIn(tester);
+      await agree(tester);
+      await createAccount(tester);
+
+      expect(find.text('This number already has an account.'), findsOneWidget);
+      expect(find.text(AppRoutes.login), findsOneWidget);
+    });
+
+    testWidgets('not in the school records: why, and stays', (tester) async {
+      when(harness.registerWithoutOtp(any)).thenAnswer(
+        (_) async => const Failure(
+          exception: ServerException(
+            statusCode: 404,
+            code: AuthErrorCodes.registrationNotEligible,
+            message: 'This number is not in the school records.',
+          ),
+        ),
+      );
+      await harness.pump(tester, AppRoutes.register, const RegisterPage());
+      await fillIn(tester);
+      await agree(tester);
+      await createAccount(tester);
+
+      expect(
+        find.text('This number is not in the school records.'),
+        findsOneWidget,
+      );
+      expect(find.byType(RegisterPage), findsOneWidget);
+    });
+
+    testWidgets('the server wants a code after all: the code page', (
+      tester,
+    ) async {
+      when(harness.registerWithoutOtp(any)).thenAnswer(
+        (_) async => const Failure(
+          exception: ServerException(
+            statusCode: 403,
+            code: AuthErrorCodes.otpRequired,
+          ),
+        ),
+      );
+      await harness.pump(tester, AppRoutes.register, const RegisterPage());
+      await fillIn(tester);
+      await agree(tester);
+      await createAccount(tester);
+
+      expect(find.text(AppRoutes.otp), findsOneWidget);
+    });
   });
 }

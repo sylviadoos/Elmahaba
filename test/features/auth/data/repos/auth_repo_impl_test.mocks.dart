@@ -7,47 +7,51 @@
 import 'dart:async' as _i6;
 
 import 'package:al_mahhaba_school/features/auth/data/data_sources/auth_local_data_source.dart'
-    as _i12;
+    as _i14;
 import 'package:al_mahhaba_school/features/auth/data/data_sources/auth_remote_data_source.dart'
     as _i5;
 import 'package:al_mahhaba_school/features/auth/data/data_sources/phone_verification_data_source.dart'
-    as _i15;
+    as _i17;
 import 'package:al_mahhaba_school/features/auth/data/data_sources/school_otp_data_source.dart'
-    as _i18;
+    as _i20;
 import 'package:al_mahhaba_school/features/auth/data/models/auth_session_model.dart'
     as _i3;
 import 'package:al_mahhaba_school/features/auth/data/models/change_password_request_model.dart'
-    as _i11;
+    as _i13;
 import 'package:al_mahhaba_school/features/auth/data/models/client_info_model.dart'
     as _i4;
 import 'package:al_mahhaba_school/features/auth/data/models/complete_register_request_model.dart'
     as _i8;
 import 'package:al_mahhaba_school/features/auth/data/models/login_request_model.dart'
-    as _i9;
+    as _i10;
+import 'package:al_mahhaba_school/features/auth/data/models/national_id_reset_request_model.dart'
+    as _i12;
 import 'package:al_mahhaba_school/features/auth/data/models/parent_model.dart'
-    as _i14;
+    as _i16;
 import 'package:al_mahhaba_school/features/auth/data/models/register_eligibility_model.dart'
     as _i2;
 import 'package:al_mahhaba_school/features/auth/data/models/register_request_model.dart'
     as _i7;
+import 'package:al_mahhaba_school/features/auth/data/models/register_without_otp_request_model.dart'
+    as _i9;
 import 'package:al_mahhaba_school/features/auth/data/models/reset_password_request_model.dart'
-    as _i10;
+    as _i11;
 import 'package:al_mahhaba_school/features/auth/domain/entities/parent_entity.dart'
-    as _i13;
+    as _i15;
 import 'package:al_mahhaba_school/features/auth/domain/entities/phone_verification_entity.dart'
-    as _i16;
+    as _i18;
 import 'package:al_mahhaba_school/features/chat/data/data_sources/chat_local_data_source.dart'
-    as _i22;
+    as _i24;
 import 'package:al_mahhaba_school/features/chat/domain/entities/chat_page_entity.dart'
-    as _i23;
+    as _i25;
 import 'package:al_mahhaba_school/features/children/data/data_sources/children_local_data_source.dart'
-    as _i19;
-import 'package:al_mahhaba_school/features/children/data/models/child_model.dart'
-    as _i20;
-import 'package:al_mahhaba_school/features/children/domain/entities/child_entity.dart'
     as _i21;
+import 'package:al_mahhaba_school/features/children/data/models/child_model.dart'
+    as _i22;
+import 'package:al_mahhaba_school/features/children/domain/entities/child_entity.dart'
+    as _i23;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i17;
+import 'package:mockito/src/dummies.dart' as _i19;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -131,7 +135,28 @@ class MockAuthRemoteDataSource extends _i1.Mock
           as _i6.Future<_i3.AuthSessionModel>);
 
   @override
-  _i6.Future<_i3.AuthSessionModel> login(_i9.LoginRequestModel? request) =>
+  _i6.Future<_i3.AuthSessionModel> registerWithoutOtp(
+    _i9.RegisterWithoutOtpRequestModel? request,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#registerWithoutOtp, [request]),
+            returnValue: _i6.Future<_i3.AuthSessionModel>.value(
+              _FakeAuthSessionModel_1(
+                this,
+                Invocation.method(#registerWithoutOtp, [request]),
+              ),
+            ),
+            returnValueForMissingStub: _i6.Future<_i3.AuthSessionModel>.value(
+              _FakeAuthSessionModel_1(
+                this,
+                Invocation.method(#registerWithoutOtp, [request]),
+              ),
+            ),
+          )
+          as _i6.Future<_i3.AuthSessionModel>);
+
+  @override
+  _i6.Future<_i3.AuthSessionModel> login(_i10.LoginRequestModel? request) =>
       (super.noSuchMethod(
             Invocation.method(#login, [request]),
             returnValue: _i6.Future<_i3.AuthSessionModel>.value(
@@ -159,7 +184,7 @@ class MockAuthRemoteDataSource extends _i1.Mock
           as _i6.Future<void>);
 
   @override
-  _i6.Future<void> resetPassword(_i10.ResetPasswordRequestModel? request) =>
+  _i6.Future<void> resetPassword(_i11.ResetPasswordRequestModel? request) =>
       (super.noSuchMethod(
             Invocation.method(#resetPassword, [request]),
             returnValue: _i6.Future<void>.value(),
@@ -168,7 +193,27 @@ class MockAuthRemoteDataSource extends _i1.Mock
           as _i6.Future<void>);
 
   @override
-  _i6.Future<void> changePassword(_i11.ChangePasswordRequestModel? request) =>
+  _i6.Future<bool> checkResetPhone(String? phone) =>
+      (super.noSuchMethod(
+            Invocation.method(#checkResetPhone, [phone]),
+            returnValue: _i6.Future<bool>.value(false),
+            returnValueForMissingStub: _i6.Future<bool>.value(false),
+          )
+          as _i6.Future<bool>);
+
+  @override
+  _i6.Future<void> resetPasswordWithoutOtp(
+    _i12.NationalIdResetRequestModel? request,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#resetPasswordWithoutOtp, [request]),
+            returnValue: _i6.Future<void>.value(),
+            returnValueForMissingStub: _i6.Future<void>.value(),
+          )
+          as _i6.Future<void>);
+
+  @override
+  _i6.Future<void> changePassword(_i13.ChangePasswordRequestModel? request) =>
       (super.noSuchMethod(
             Invocation.method(#changePassword, [request]),
             returnValue: _i6.Future<void>.value(),
@@ -181,7 +226,7 @@ class MockAuthRemoteDataSource extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockAuthLocalDataSource extends _i1.Mock
-    implements _i12.AuthLocalDataSource {
+    implements _i14.AuthLocalDataSource {
   @override
   _i6.Future<void> saveToken(String? accessToken) =>
       (super.noSuchMethod(
@@ -210,7 +255,7 @@ class MockAuthLocalDataSource extends _i1.Mock
           as _i6.Future<void>);
 
   @override
-  _i6.Future<void> saveParent(_i13.ParentEntity? parent) =>
+  _i6.Future<void> saveParent(_i15.ParentEntity? parent) =>
       (super.noSuchMethod(
             Invocation.method(#saveParent, [parent]),
             returnValue: _i6.Future<void>.value(),
@@ -219,13 +264,13 @@ class MockAuthLocalDataSource extends _i1.Mock
           as _i6.Future<void>);
 
   @override
-  _i6.Future<_i14.ParentModel?> getSavedParent() =>
+  _i6.Future<_i16.ParentModel?> getSavedParent() =>
       (super.noSuchMethod(
             Invocation.method(#getSavedParent, []),
-            returnValue: _i6.Future<_i14.ParentModel?>.value(),
-            returnValueForMissingStub: _i6.Future<_i14.ParentModel?>.value(),
+            returnValue: _i6.Future<_i16.ParentModel?>.value(),
+            returnValueForMissingStub: _i6.Future<_i16.ParentModel?>.value(),
           )
-          as _i6.Future<_i14.ParentModel?>);
+          as _i6.Future<_i16.ParentModel?>);
 
   @override
   _i6.Future<void> clearParent() =>
@@ -254,16 +299,16 @@ class MockAuthLocalDataSource extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockPhoneVerificationDataSource extends _i1.Mock
-    implements _i15.PhoneVerificationDataSource {
+    implements _i17.PhoneVerificationDataSource {
   @override
-  _i6.Future<_i16.PhoneVerificationEntity> sendCode(
+  _i6.Future<_i18.PhoneVerificationEntity> sendCode(
     String? phone, {
     int? resendToken,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#sendCode, [phone], {#resendToken: resendToken}),
-            returnValue: _i6.Future<_i16.PhoneVerificationEntity>.value(
-              _i17.dummyValue<_i16.PhoneVerificationEntity>(
+            returnValue: _i6.Future<_i18.PhoneVerificationEntity>.value(
+              _i19.dummyValue<_i18.PhoneVerificationEntity>(
                 this,
                 Invocation.method(
                   #sendCode,
@@ -273,8 +318,8 @@ class MockPhoneVerificationDataSource extends _i1.Mock
               ),
             ),
             returnValueForMissingStub:
-                _i6.Future<_i16.PhoneVerificationEntity>.value(
-                  _i17.dummyValue<_i16.PhoneVerificationEntity>(
+                _i6.Future<_i18.PhoneVerificationEntity>.value(
+                  _i19.dummyValue<_i18.PhoneVerificationEntity>(
                     this,
                     Invocation.method(
                       #sendCode,
@@ -284,7 +329,7 @@ class MockPhoneVerificationDataSource extends _i1.Mock
                   ),
                 ),
           )
-          as _i6.Future<_i16.PhoneVerificationEntity>);
+          as _i6.Future<_i18.PhoneVerificationEntity>);
 
   @override
   _i6.Future<String> verifyCode({
@@ -297,7 +342,7 @@ class MockPhoneVerificationDataSource extends _i1.Mock
               #smsCode: smsCode,
             }),
             returnValue: _i6.Future<String>.value(
-              _i17.dummyValue<String>(
+              _i19.dummyValue<String>(
                 this,
                 Invocation.method(#verifyCode, [], {
                   #verificationId: verificationId,
@@ -306,7 +351,7 @@ class MockPhoneVerificationDataSource extends _i1.Mock
               ),
             ),
             returnValueForMissingStub: _i6.Future<String>.value(
-              _i17.dummyValue<String>(
+              _i19.dummyValue<String>(
                 this,
                 Invocation.method(#verifyCode, [], {
                   #verificationId: verificationId,
@@ -331,47 +376,47 @@ class MockPhoneVerificationDataSource extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockSchoolOtpDataSource extends _i1.Mock
-    implements _i18.SchoolOtpDataSource {
+    implements _i20.SchoolOtpDataSource {
   @override
-  _i6.Future<_i16.SchoolCodeSent> sendCode(String? phone) =>
+  _i6.Future<_i18.SchoolCodeSent> sendCode(String? phone) =>
       (super.noSuchMethod(
             Invocation.method(#sendCode, [phone]),
-            returnValue: _i6.Future<_i16.SchoolCodeSent>.value(
-              _i17.dummyValue<_i16.SchoolCodeSent>(
+            returnValue: _i6.Future<_i18.SchoolCodeSent>.value(
+              _i19.dummyValue<_i18.SchoolCodeSent>(
                 this,
                 Invocation.method(#sendCode, [phone]),
               ),
             ),
-            returnValueForMissingStub: _i6.Future<_i16.SchoolCodeSent>.value(
-              _i17.dummyValue<_i16.SchoolCodeSent>(
+            returnValueForMissingStub: _i6.Future<_i18.SchoolCodeSent>.value(
+              _i19.dummyValue<_i18.SchoolCodeSent>(
                 this,
                 Invocation.method(#sendCode, [phone]),
               ),
             ),
           )
-          as _i6.Future<_i16.SchoolCodeSent>);
+          as _i6.Future<_i18.SchoolCodeSent>);
 }
 
 /// A class which mocks [ChildrenLocalDataSource].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockChildrenLocalDataSource extends _i1.Mock
-    implements _i19.ChildrenLocalDataSource {
+    implements _i21.ChildrenLocalDataSource {
   @override
-  _i6.Future<List<_i20.ChildModel>> getSavedChildren() =>
+  _i6.Future<List<_i22.ChildModel>> getSavedChildren() =>
       (super.noSuchMethod(
             Invocation.method(#getSavedChildren, []),
-            returnValue: _i6.Future<List<_i20.ChildModel>>.value(
-              <_i20.ChildModel>[],
+            returnValue: _i6.Future<List<_i22.ChildModel>>.value(
+              <_i22.ChildModel>[],
             ),
-            returnValueForMissingStub: _i6.Future<List<_i20.ChildModel>>.value(
-              <_i20.ChildModel>[],
+            returnValueForMissingStub: _i6.Future<List<_i22.ChildModel>>.value(
+              <_i22.ChildModel>[],
             ),
           )
-          as _i6.Future<List<_i20.ChildModel>>);
+          as _i6.Future<List<_i22.ChildModel>>);
 
   @override
-  _i6.Future<void> saveChildren(List<_i21.ChildEntity>? children) =>
+  _i6.Future<void> saveChildren(List<_i23.ChildEntity>? children) =>
       (super.noSuchMethod(
             Invocation.method(#saveChildren, [children]),
             returnValue: _i6.Future<void>.value(),
@@ -420,9 +465,9 @@ class MockChildrenLocalDataSource extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockChatLocalDataSource extends _i1.Mock
-    implements _i22.ChatLocalDataSource {
+    implements _i24.ChatLocalDataSource {
   @override
-  void saveNewestPage(int? studentId, _i23.ChatPageEntity? page) =>
+  void saveNewestPage(int? studentId, _i25.ChatPageEntity? page) =>
       super.noSuchMethod(
         Invocation.method(#saveNewestPage, [studentId, page]),
         returnValueForMissingStub: null,

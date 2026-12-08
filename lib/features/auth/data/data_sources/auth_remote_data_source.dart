@@ -2,8 +2,10 @@ import 'package:al_mahhaba_school/features/auth/data/models/auth_session_model.d
 import 'package:al_mahhaba_school/features/auth/data/models/change_password_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/complete_register_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/login_request_model.dart';
+import 'package:al_mahhaba_school/features/auth/data/models/national_id_reset_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/register_eligibility_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/register_request_model.dart';
+import 'package:al_mahhaba_school/features/auth/data/models/register_without_otp_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/reset_password_request_model.dart';
 
 /// Talks to the school system's parent account endpoints (sign up, log in…).
@@ -29,6 +31,19 @@ abstract interface class AuthRemoteDataSource {
   /// - `firebase_not_configured` — the server can't check codes right now.
   Future<AuthSessionModel> completeRegistration(
     CompleteRegisterRequestModel request,
+  );
+
+  /// Creates the account of a number the school texts no code to (011…:
+  /// `otp_required` false from [checkPhone]), and signs in — the same
+  /// answer as [completeRegistration].
+  ///
+  /// Fails with a `ServerException` whose `code` says why:
+  /// - `already_registered` (409) — log in instead.
+  /// - `registration_not_eligible` (404) — not in the school records.
+  /// - `otp_required` (403) — this number signs up with a code.
+  /// - `validation_failed` (422) — see `fieldErrors`.
+  Future<AuthSessionModel> registerWithoutOtp(
+    RegisterWithoutOtpRequestModel request,
   );
 
   /// Signs in with the mobile and password.
@@ -61,6 +76,25 @@ abstract interface class AuthRemoteDataSource {
   /// - `account_not_found` — no account with this number; sign up instead.
   /// - `validation_failed` (422) — see `fieldErrors['password']`.
   Future<void> resetPassword(ResetPasswordRequestModel request);
+
+  /// Forgot password: whether [phone] gets a code (true), or its parent's
+  /// national ID is asked instead (false: 011…).
+  ///
+  /// Fails with a `ServerException` whose `code` says why:
+  /// - `account_not_found` (404) — no account with this number; sign up.
+  /// - `invalid_phone` (422) — not an Egyptian mobile number.
+  Future<bool> checkResetPhone(String phone);
+
+  /// Sets a new password with the parent's national ID, for a number the
+  /// school texts no code to. It doesn't sign in: the parent logs in after.
+  ///
+  /// Fails with a `ServerException` whose `code` says why:
+  /// - `national_id_incorrect` (422) — not the one the school has.
+  /// - `national_id_not_on_file` (422) — the school has none: contact it.
+  /// - `login_locked` (429) — 5 wrong national IDs; `retry_after`.
+  /// - `account_not_found` (404) — no account with this number; sign up.
+  /// - `validation_failed` (422) — see `fieldErrors`.
+  Future<void> resetPasswordWithoutOtp(NationalIdResetRequestModel request);
 
   /// Changes the signed-in parent's password; their other devices are
   /// signed out.

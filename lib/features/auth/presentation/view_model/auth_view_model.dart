@@ -8,12 +8,16 @@ import 'package:al_mahhaba_school/features/auth/domain/auth_error_codes.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/complete_register_request_entity.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/phone_proof_entity.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/phone_verification_entity.dart';
+import 'package:al_mahhaba_school/features/auth/domain/entities/register_eligibility_entity.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/register_request_entity.dart';
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/change_password_use_case.dart';
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/check_register_phone_use_case.dart';
+import 'package:al_mahhaba_school/features/auth/domain/use_cases/check_reset_phone_use_case.dart';
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/complete_register_use_case.dart';
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/login_use_case.dart';
+import 'package:al_mahhaba_school/features/auth/domain/use_cases/register_without_otp_use_case.dart';
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/reset_password_use_case.dart';
+import 'package:al_mahhaba_school/features/auth/domain/use_cases/reset_password_without_otp_use_case.dart';
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/send_otp_use_case.dart';
 import 'package:al_mahhaba_school/features/auth/domain/use_cases/verify_otp_use_case.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/view_model/auth_event.dart';
@@ -32,6 +36,9 @@ class AuthViewModel extends BaseCubit<AuthState, AuthEvent, void> {
     this._completeRegister,
     this._resetPassword,
     this._changePassword,
+    this._registerWithoutOtp,
+    this._checkResetPhone,
+    this._resetPasswordWithoutOtp,
   ) : super(const AuthState.initial());
 
   final CheckRegisterPhoneUseCase _checkPhone;
@@ -41,6 +48,11 @@ class AuthViewModel extends BaseCubit<AuthState, AuthEvent, void> {
   final CompleteRegisterUseCase _completeRegister;
   final ResetPasswordUseCase _resetPassword;
   final ChangePasswordUseCase _changePassword;
+
+  // The numbers the school's SMS doesn't reach (011…): no code.
+  final RegisterWithoutOtpUseCase _registerWithoutOtp;
+  final CheckResetPhoneUseCase _checkResetPhone;
+  final ResetPasswordWithoutOtpUseCase _resetPasswordWithoutOtp;
 
   /// From the last code Firebase sent: checks the typed code, and sends it
   /// again.
@@ -62,7 +74,7 @@ class AuthViewModel extends BaseCubit<AuthState, AuthEvent, void> {
         await _run(
           () async => (await _checkPhone(
             request,
-          )).map((eligibility) => PhoneEligible(request, eligibility)),
+          )).andThen((eligibility) => _signUpWithoutCode(request, eligibility)),
         );
       case LoginEvent(:final request):
         await _run(() async => (await _login(request)).map(LoggedIn.new));
@@ -85,6 +97,18 @@ class AuthViewModel extends BaseCubit<AuthState, AuthEvent, void> {
         await _run(
           () async =>
               (await _resetPassword(request)).map((_) => const PasswordReset()),
+        );
+      case CheckResetPhoneEvent(:final phone):
+        await _run(
+          () async => (await _checkResetPhone(phone)).map(
+            (otpRequired) => ResetPhoneChecked(phone, otpRequired: otpRequired),
+          ),
+        );
+      case ResetPasswordWithoutOtpEvent(:final request):
+        await _run(
+          () async => (await _resetPasswordWithoutOtp(
+            request,
+          )).map((_) => const PasswordReset()),
         );
       case ChangePasswordEvent(:final request):
         await _run(
@@ -157,6 +181,25 @@ class AuthViewModel extends BaseCubit<AuthState, AuthEvent, void> {
       smsCode: code,
     );
     return verified.andThen((token) => then(FirebaseProof(token)));
+  }
+
+  /// A number that can sign up and needs no code (the school's SMS doesn't
+  /// reach it) signs up now; the others go on to the code
+  /// (`PhoneEligible`). Asked for a code after all (`otp_required`): the
+  /// code page, as for any other number.
+  Future<Result<AuthResult>> _signUpWithoutCode(
+    RegisterRequestEntity request,
+    RegisterEligibilityEntity eligibility,
+  ) async {
+    if (eligibility.otpRequired || eligibility.alreadyRegistered) {
+      return Success(data: PhoneEligible(request, eligibility));
+    }
+    final signedUp = await _registerWithoutOtp(request);
+    return switch (signedUp) {
+      Failure(exception: ServerException(code: AuthErrorCodes.otpRequired)) =>
+        Success(data: PhoneEligible(request, eligibility.withOtpRequired())),
+      _ => signedUp.map(SignedUp.new),
+    };
   }
 
   /// Forgot password: the number is verified; the new password comes next.

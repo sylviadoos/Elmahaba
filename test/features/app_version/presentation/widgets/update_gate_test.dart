@@ -40,6 +40,10 @@ void main() {
   /// The app as `app.dart` builds it: a page under the gate.
   Future<void> pump(WidgetTester tester) async {
     tester.usePhoneScreen();
+    // The update animation still, as with less motion asked for: it loops.
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -96,7 +100,7 @@ void main() {
       schoolSays(forced);
       await pump(tester);
 
-      await tester.tap(find.text(en.updateNow));
+      await tester.tap(find.text(en.updateNowFull));
       await tester.pump();
 
       expect(opened, [forced.storeUrl]);
@@ -110,7 +114,7 @@ void main() {
 
       await tester.binding.handlePopRoute();
       await tester.tapAt(const Offset(8, 8));
-      await tester.tap(find.text(en.updateNow));
+      await tester.tap(find.text(en.updateNowFull));
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
@@ -131,6 +135,24 @@ void main() {
       expect(find.text(en.updateRequired), findsOneWidget);
     });
 
+    testWidgets('the version installed and the new one', (tester) async {
+      schoolSays(forced.withCurrentVersion('2.0.0'));
+      await pump(tester);
+
+      expect(find.text(en.yourVersion), findsOneWidget);
+      expect(find.text('2.0.0'), findsOneWidget);
+      expect(find.text(en.newVersion), findsOneWidget);
+      expect(find.text(forced.latestVersion), findsOneWidget);
+    });
+
+    testWidgets('the installed one unknown: the new one only', (tester) async {
+      schoolSays(forced);
+      await pump(tester);
+
+      expect(find.text(en.yourVersion), findsNothing);
+      expect(find.text(forced.latestVersion), findsOneWidget);
+    });
+
     testWidgets("no message from the school: the app's own", (tester) async {
       schoolSays(
         const AppVersionEntity(updateAvailable: true, forceUpdate: true),
@@ -142,23 +164,38 @@ void main() {
   });
 
   group('optional', () {
-    testWidgets('the card over the app, with Later', (tester) async {
+    testWidgets('the sheet over the app, with Later', (tester) async {
       schoolSays(optional);
       await pump(tester);
 
       expect(find.text(en.updateAvailable), findsOneWidget);
+      expect(
+        find.text(en.newVersionBadge(optional.latestVersion)),
+        findsOneWidget,
+      );
       expect(find.text(en.updateLater), findsOneWidget);
       expect(find.text('Home'), findsOneWidget);
     });
 
-    testWidgets('a tap beside it: still there', (tester) async {
+    testWidgets('a tap beside it: Later', (tester) async {
       schoolSays(optional);
       await pump(tester);
 
       await tester.tapAt(const Offset(8, 8));
       await tester.pumpAndSettle();
 
-      expect(find.text(en.updateAvailable), findsOneWidget);
+      expect(find.text(en.updateAvailable), findsNothing);
+      expect(find.text('Home'), findsOneWidget);
+    });
+
+    testWidgets('Update opens the store page', (tester) async {
+      schoolSays(optional);
+      await pump(tester);
+
+      await tester.tap(find.text(en.updateNow));
+      await tester.pump();
+
+      expect(opened, [optional.storeUrl]);
     });
 
     testWidgets('Later: gone, the app as it was', (tester) async {

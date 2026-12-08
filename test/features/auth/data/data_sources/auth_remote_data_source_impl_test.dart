@@ -3,13 +3,17 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 
 import 'package:al_mahhaba_school/core/error/app_exception.dart';
+import 'package:al_mahhaba_school/features/auth/domain/auth_error_codes.dart';
 import 'package:al_mahhaba_school/core/network/api_endpoints.dart';
 import 'package:al_mahhaba_school/core/network/api_service.dart';
 import 'package:al_mahhaba_school/features/auth/data/data_sources/auth_remote_data_source_impl.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/change_password_request_model.dart';
+import 'package:al_mahhaba_school/features/auth/data/models/client_info_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/complete_register_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/login_request_model.dart';
+import 'package:al_mahhaba_school/features/auth/data/models/national_id_reset_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/register_request_model.dart';
+import 'package:al_mahhaba_school/features/auth/data/models/register_without_otp_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/reset_password_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/complete_register_request_entity.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/phone_proof_entity.dart';
@@ -252,6 +256,174 @@ void main() {
         dataSource.changePassword(request),
         throwsA(isA<ServerException>()),
       );
+    });
+  });
+
+  group('the numbers that get no code (011…)', () {
+    test('checkPhone: otp_required read; missing, a code as before', () async {
+      Future<bool> otpRequired(Map<String, dynamic> data) async {
+        when(
+          api.post(ApiEndpoints.registerCheckPhone, data: anyNamed('data')),
+        ).thenAnswer(
+          (_) async => {
+            'status': 'success',
+            'data': {
+              'phone_masked': '0101****678',
+              'eligible': true,
+              'already_registered': false,
+              ...data,
+            },
+          },
+        );
+        return (await dataSource.checkPhone(
+          RegisterRequestModel.fromEntity(registerRequest),
+        )).otpRequired;
+      }
+
+      expect(await otpRequired({'otp_required': false}), isFalse);
+      expect(await otpRequired({'otp_required': true}), isTrue);
+      expect(await otpRequired({}), isTrue);
+    });
+
+    test('registerWithoutOtp: posts the number, passwords and device, '
+        'reads the session', () async {
+      when(
+        api.post(ApiEndpoints.registerWithoutOtp, data: anyNamed('data')),
+      ).thenAnswer(
+        (_) async => {
+          'status': 'success',
+          'code': 'registered',
+          'data': sessionJson,
+        },
+      );
+
+      final result = await dataSource.registerWithoutOtp(
+        RegisterWithoutOtpRequestModel.fromEntity(
+          registerRequest,
+          client: const ClientInfoModel(
+            language: 'ar',
+            deviceName: 'samsung SM-A515F',
+            platform: 'android',
+            pushToken: 'fcm-token',
+            appVersion: '1.0.3',
+          ),
+        ),
+      );
+
+      expect(result.accessToken, session.accessToken);
+      verify(
+        api.post(
+          ApiEndpoints.registerWithoutOtp,
+          data: {
+            'phone_number': phone,
+            'password': password,
+            'password_confirmation': password,
+            'language': 'ar',
+            'device_name': 'samsung SM-A515F',
+            'platform': 'android',
+            'push_token': 'fcm-token',
+            'app_version': '1.0.3',
+          },
+        ),
+      ).called(1);
+    });
+
+    test('checkResetPhone: posts the number, reads otp_required', () async {
+      when(
+        api.post(ApiEndpoints.forgotPasswordCheckPhone, data: anyNamed('data')),
+      ).thenAnswer(
+        (_) async => {
+          'status': 'success',
+          'data': {'otp_required': false},
+        },
+      );
+
+      expect(await dataSource.checkResetPhone(phone), isFalse);
+      verify(
+        api.post(
+          ApiEndpoints.forgotPasswordCheckPhone,
+          data: {'phone_number': phone},
+        ),
+      ).called(1);
+    });
+
+    test('checkResetPhone: not said, a code as before', () async {
+      when(
+        api.post(ApiEndpoints.forgotPasswordCheckPhone, data: anyNamed('data')),
+      ).thenAnswer((_) async => {'status': 'success', 'data': null});
+
+      expect(await dataSource.checkResetPhone(phone), isTrue);
+    });
+
+    test('checkResetPhone: a server without it yet (route not found), a '
+        'code as before', () async {
+      when(
+        api.post(ApiEndpoints.forgotPasswordCheckPhone, data: anyNamed('data')),
+      ).thenThrow(
+        const ServerException(
+          statusCode: 404,
+          message:
+              'The route api/mobile/forgot-password/check-phone could '
+              'not be found.',
+        ),
+      );
+
+      expect(await dataSource.checkResetPhone(phone), isTrue);
+    });
+
+    test('checkResetPhone: the school changed the number (404 with its '
+        'code): the ServerException', () async {
+      when(
+        api.post(ApiEndpoints.forgotPasswordCheckPhone, data: anyNamed('data')),
+      ).thenThrow(
+        const ServerException(
+          statusCode: 404,
+          code: AuthErrorCodes.phoneNoLongerRegistered,
+        ),
+      );
+
+      await expectLater(
+        dataSource.checkResetPhone(phone),
+        throwsA(isA<ServerException>()),
+      );
+    });
+
+    test('checkResetPhone: no account, the ServerException', () async {
+      when(
+        api.post(ApiEndpoints.forgotPasswordCheckPhone, data: anyNamed('data')),
+      ).thenThrow(
+        const ServerException(statusCode: 404, code: 'account_not_found'),
+      );
+
+      await expectLater(
+        dataSource.checkResetPhone(phone),
+        throwsA(isA<ServerException>()),
+      );
+    });
+
+    test('resetPasswordWithoutOtp: posts the number, national ID and the '
+        'new password', () async {
+      when(
+        api.post(ApiEndpoints.forgotPasswordWithoutOtp, data: anyNamed('data')),
+      ).thenAnswer(
+        (_) async => {'status': 'success', 'code': 'password_reset'},
+      );
+
+      await dataSource.resetPasswordWithoutOtp(
+        NationalIdResetRequestModel.fromEntity(nationalIdResetRequest),
+      );
+
+      verify(
+        api.post(
+          ApiEndpoints.forgotPasswordWithoutOtp,
+          data: {
+            'phone_number': phone,
+            'national_id': '28501011234567',
+            'password': password,
+            'password_confirmation': password,
+          },
+        ),
+      ).called(1);
     });
   });
 }

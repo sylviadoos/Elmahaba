@@ -10,6 +10,8 @@ import 'package:al_mahhaba_school/features/auth/data/data_sources/school_otp_dat
 import 'package:al_mahhaba_school/features/auth/data/models/change_password_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/complete_register_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/login_request_model.dart';
+import 'package:al_mahhaba_school/features/auth/data/models/national_id_reset_request_model.dart';
+import 'package:al_mahhaba_school/features/auth/data/models/register_without_otp_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/register_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/reset_password_request_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/repos/auth_repo_impl.dart';
@@ -517,6 +519,88 @@ void main() {
 
     test('none kept: null', () async {
       expect(await repo.getSavedParent(), isNull);
+    });
+  });
+
+  group('the numbers that get no code (011…)', () {
+    test('registerWithoutOtp: signs up with the device, and keeps the '
+        'session as log in does', () async {
+      when(
+        remoteDataSource.registerWithoutOtp(any),
+      ).thenAnswer((_) async => session);
+
+      expect(
+        await repo.registerWithoutOtp(registerRequest),
+        isSuccess(session),
+      );
+      final sent =
+          verify(
+                remoteDataSource.registerWithoutOtp(captureAny),
+              ).captured.single
+              as RegisterWithoutOtpRequestModel;
+      expect(sent.toJson(), {
+        'phone_number': phone,
+        'password': password,
+        'password_confirmation': password,
+        ...client.toJson(),
+      });
+      verifyInOrder([
+        localDataSource.saveToken('jwt-token'),
+        localDataSource.saveParent(parent.withFullPhone(phone)),
+        childrenLocalDataSource.saveChildren(session.children),
+      ]);
+    });
+
+    test('registerWithoutOtp fails: nothing kept', () async {
+      when(
+        remoteDataSource.registerWithoutOtp(any),
+      ).thenThrow(const ServerException(statusCode: 403, code: 'otp_required'));
+
+      expect(
+        await repo.registerWithoutOtp(registerRequest),
+        isFailure<ServerException>(),
+      );
+      verifyNothingKept();
+    });
+
+    test('checkResetPhone: what the server says', () async {
+      when(
+        remoteDataSource.checkResetPhone(phone),
+      ).thenAnswer((_) async => false);
+
+      expect(await repo.checkResetPhone(phone), isSuccess(false));
+    });
+
+    test('resetPasswordWithoutOtp: sent as it was typed; nothing kept, '
+        'Firebase untouched', () async {
+      expect(
+        await repo.resetPasswordWithoutOtp(nationalIdResetRequest),
+        isSuccess<void>(null),
+      );
+      final sent =
+          verify(
+                remoteDataSource.resetPasswordWithoutOtp(captureAny),
+              ).captured.single
+              as NationalIdResetRequestModel;
+      expect(sent.toJson(), {
+        'phone_number': phone,
+        'national_id': '28501011234567',
+        'password': password,
+        'password_confirmation': password,
+      });
+      verifyNothingKept();
+      verifyZeroInteractions(phoneVerification);
+    });
+
+    test('resetPasswordWithoutOtp: the wrong national ID fails', () async {
+      when(
+        remoteDataSource.resetPasswordWithoutOtp(any),
+      ).thenThrow(const ServerException(code: 'national_id_incorrect'));
+
+      expect(
+        await repo.resetPasswordWithoutOtp(nationalIdResetRequest),
+        isFailure<ServerException>(),
+      );
     });
   });
 }

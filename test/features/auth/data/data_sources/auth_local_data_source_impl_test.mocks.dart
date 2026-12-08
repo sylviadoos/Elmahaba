@@ -10,6 +10,8 @@ import 'package:al_mahhaba_school/core/notifications/notification_service.dart'
     as _i17;
 import 'package:al_mahhaba_school/core/storage/secure_storage.dart' as _i11;
 import 'package:al_mahhaba_school/core/storage/shared_pref_helper.dart' as _i14;
+import 'package:al_mahhaba_school/features/app_version/data/data_sources/app_info_data_source.dart'
+    as _i18;
 import 'package:device_info_plus/device_info_plus.dart' as _i15;
 import 'package:device_info_plus/src/model/android_device_info.dart' as _i4;
 import 'package:device_info_plus/src/model/ios_device_info.dart' as _i5;
@@ -1335,4 +1337,22 @@ class MockNotificationService extends _i1.Mock
             returnValueForMissingStub: _i12.Future<void>.value(),
           )
           as _i12.Future<void>);
+}
+
+/// A class which mocks [AppInfoDataSource].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockAppInfoDataSource extends _i1.Mock implements _i18.AppInfoDataSource {
+  @override
+  _i12.Future<String> version() =>
+      (super.noSuchMethod(
+            Invocation.method(#version, []),
+            returnValue: _i12.Future<String>.value(
+              _i16.dummyValue<String>(this, Invocation.method(#version, [])),
+            ),
+            returnValueForMissingStub: _i12.Future<String>.value(
+              _i16.dummyValue<String>(this, Invocation.method(#version, [])),
+            ),
+          )
+          as _i12.Future<String>);
 }

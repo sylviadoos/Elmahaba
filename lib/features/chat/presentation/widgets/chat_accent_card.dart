@@ -5,16 +5,21 @@ import 'package:al_mahhaba_school/config/theme/app_colors.dart';
 import 'package:al_mahhaba_school/core/extensions/context_extensions.dart';
 
 /// White card of a school item, with a colored stripe along its start
-/// edge: dark maroon for general items, red for private ones.
+/// edge: dark maroon for general items, red for private ones, gold for
+/// automatic messages.
 class ChatAccentCard extends StatelessWidget {
   const ChatAccentCard({
     super.key,
     required this.isGeneral,
     required this.child,
+    this.isAutomated = false,
   });
 
   final bool isGeneral;
   final Widget child;
+
+  /// Sent by the system, not by someone at the school.
+  final bool isAutomated;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +36,11 @@ class ChatAccentCard extends StatelessWidget {
           bottomStart: Radius.circular(18.r),
           bottomEnd: Radius.circular(18.r),
         ).resolve(isRtl ? TextDirection.rtl : TextDirection.ltr),
-        stripe: isGeneral ? AppColors.maroon : AppColors.actionRed,
+        stripe: isAutomated
+            ? AppColors.gold
+            : isGeneral
+            ? AppColors.maroon
+            : AppColors.actionRed,
         stripeWidth: 5.w,
         stripeOnRight: isRtl,
       ),

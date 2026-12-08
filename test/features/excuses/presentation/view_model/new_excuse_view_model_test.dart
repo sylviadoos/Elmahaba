@@ -44,9 +44,8 @@ void main() {
   group('the types', () {
     blocTest<NewExcuseViewModel, NewExcuseState>(
       'loading, then the school\'s types',
-      setUp: () => when(
-        getTypes(),
-      ).thenAnswer((_) async => const Success(data: types)),
+      setUp: () =>
+          when(getTypes()).thenAnswer((_) async => const Success(data: types)),
       build: build,
       act: (model) => model.doAction(const LoadExcuseTypesEvent()),
       expect: () => const [
@@ -70,9 +69,8 @@ void main() {
 
     blocTest<NewExcuseViewModel, NewExcuseState>(
       'asked twice while loading: asked once',
-      setUp: () => when(
-        getTypes(),
-      ).thenAnswer((_) async => const Success(data: types)),
+      setUp: () =>
+          when(getTypes()).thenAnswer((_) async => const Success(data: types)),
       build: build,
       act: (model) => Future.wait([
         model.doAction(const LoadExcuseTypesEvent()),

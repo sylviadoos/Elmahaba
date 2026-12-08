@@ -53,7 +53,7 @@ void main() {
   test('forced: kept on the phone for this version', () async {
     schoolSays(forced);
 
-    expect(data(await repo.check()), forced);
+    expect(data(await repo.check()), forced.withCurrentVersion('1.0.0'));
     verify(local.saveForcedUpdate('1.0.0', forced));
   });
 
@@ -98,6 +98,12 @@ void main() {
   test('saved: the forced update kept for the installed version', () async {
     when(local.forcedUpdate('1.0.0')).thenReturn(forced);
 
-    expect(await repo.savedForcedUpdate(), forced);
+    expect(await repo.savedForcedUpdate(), forced.withCurrentVersion('1.0.0'));
+  });
+
+  test('with the version installed, to show beside the new one', () async {
+    schoolSays(optional);
+
+    expect(data(await repo.check()).currentVersion, '1.0.0');
   });
 }

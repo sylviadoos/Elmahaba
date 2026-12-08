@@ -4,6 +4,7 @@ import 'package:al_mahhaba_school/features/auth/data/models/parent_model.dart';
 import 'package:al_mahhaba_school/features/auth/data/models/register_eligibility_model.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/change_password_request_entity.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/login_request_entity.dart';
+import 'package:al_mahhaba_school/features/auth/domain/entities/national_id_reset_request_entity.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/phone_proof_entity.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/register_request_entity.dart';
 import 'package:al_mahhaba_school/features/auth/domain/entities/reset_password_request_entity.dart';
@@ -78,6 +79,21 @@ const resetRequest = ResetPasswordRequestEntity(
 
 const changeRequest = ChangePasswordRequestEntity(
   currentPassword: 'old-pass1',
+  password: password,
+  passwordConfirmation: password,
+);
+
+/// A number the school's SMS doesn't reach (011…): signs up without a code.
+const eligibleWithoutCode = RegisterEligibilityModel(
+  phoneMasked: '0101****678',
+  eligible: true,
+  alreadyRegistered: false,
+  otpRequired: false,
+);
+
+const nationalIdResetRequest = NationalIdResetRequestEntity(
+  phone: phone,
+  nationalId: '28501011234567',
   password: password,
   passwordConfirmation: password,
 );

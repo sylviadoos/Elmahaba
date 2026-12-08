@@ -34,14 +34,15 @@ class AppVersionRepoImpl implements AppVersionRepo {
     update.forceUpdate
         ? await _local.saveForcedUpdate(installed, update)
         : await _local.clearForcedUpdate();
-    return update;
+    return update.withCurrentVersion(installed);
   });
 
   @override
   Future<AppVersionEntity?> savedForcedUpdate() async {
     if (_appInfo.platform == null) return null;
     try {
-      return _local.forcedUpdate(await _appInfo.version());
+      final installed = await _appInfo.version();
+      return _local.forcedUpdate(installed)?.withCurrentVersion(installed);
     } on Object {
       return null;
     }

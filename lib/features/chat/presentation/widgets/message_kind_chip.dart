@@ -6,13 +6,15 @@ import 'package:al_mahhaba_school/core/constants/app_assets.dart';
 import 'package:al_mahhaba_school/core/extensions/context_extensions.dart';
 import 'package:al_mahhaba_school/core/widgets/app_svg_icon.dart';
 
-/// "General" (red) or "Private" (blush) pill with its icon.
+/// "General" (red) or "Private" (blush) pill with its icon; gold with a
+/// message icon for an automatic message.
 class MessageKindChip extends StatelessWidget {
   const MessageKindChip({
     super.key,
     required this.isGeneral,
     required this.label,
     this.bold = false,
+    this.isAutomated = false,
   });
 
   final bool isGeneral;
@@ -21,9 +23,26 @@ class MessageKindChip extends StatelessWidget {
   /// Message chips are bolder and wider than the legend chips.
   final bool bold;
 
+  /// Sent by the system, not by someone at the school.
+  final bool isAutomated;
+
   @override
   Widget build(BuildContext context) {
-    final foreground = isGeneral ? AppColors.white : AppColors.mahabbahRed;
+    final foreground = isAutomated
+        ? AppColors.goldText
+        : isGeneral
+        ? AppColors.white
+        : AppColors.mahabbahRed;
+    final background = isAutomated
+        ? AppColors.gold
+        : isGeneral
+        ? AppColors.mahabbahRed
+        : AppColors.blush;
+    final icon = isAutomated
+        ? AppIcons.navChat
+        : isGeneral
+        ? AppIcons.megaphoneGeneral
+        : AppIcons.lockPrivate;
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -31,18 +50,14 @@ class MessageKindChip extends StatelessWidget {
         vertical: 5.h,
       ),
       decoration: ShapeDecoration(
-        color: isGeneral ? AppColors.mahabbahRed : AppColors.blush,
+        color: background,
         shape: const StadiumBorder(),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: (bold ? 6 : 5).w,
         children: [
-          AppSvgIcon(
-            isGeneral ? AppIcons.megaphoneGeneral : AppIcons.lockPrivate,
-            size: 12.r,
-            color: foreground,
-          ),
+          AppSvgIcon(icon, size: 12.r, color: foreground),
           Flexible(
             child: Text(
               label,

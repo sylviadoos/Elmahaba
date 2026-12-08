@@ -23,7 +23,10 @@ ChatLinkEntity? notificationLink(Map<String, dynamic> data) {
     'excuse' || 'excuses' => ChatScreen.excuse,
     'attendance' ||
     'absence' when _isExcuse(data['item_type']) => ChatScreen.excuse,
-    'attendance' || 'absence' => ChatScreen.attendance,
+    // An absence: an excuse for it, `item_id` being the attendance's.
+    'absence' => ChatScreen.absence,
+    'attendance' when _isAbsence(data) => ChatScreen.absence,
+    'attendance' => ChatScreen.attendance,
     'results' || 'result' => ChatScreen.results,
     'fees' || 'fee' || 'payment' => ChatScreen.fees,
     'complaints' || 'complaint' => ChatScreen.complaint,
@@ -44,6 +47,15 @@ ChatLinkEntity? notificationLink(Map<String, dynamic> data) {
 /// Attendance, where excuses are.
 bool _isExcuse(Object? itemType) =>
     itemType is String && itemType.toLowerCase().contains('excuse');
+
+/// The day recorded is an absence: `"attendance_status": "absent"` (or
+/// `"status"`), or `"item_type": "absence"`.
+bool _isAbsence(Map<String, dynamic> data) {
+  final status = data['attendance_status'] ?? data['status'];
+  final itemType = data['item_type'];
+  return (status is String && status.trim().toLowerCase() == 'absent') ||
+      (itemType is String && itemType.trim().toLowerCase() == 'absence');
+}
 
 /// An id sent as a number or as text; null when it's neither.
 int? _id(Object? value) => jsonDouble(value)?.toInt();

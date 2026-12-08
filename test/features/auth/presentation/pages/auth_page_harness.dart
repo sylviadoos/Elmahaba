@@ -37,6 +37,9 @@ class AuthPageHarness {
   final completeRegister = MockCompleteRegisterUseCase();
   final resetPassword = MockResetPasswordUseCase();
   final changePassword = MockChangePasswordUseCase();
+  final registerWithoutOtp = MockRegisterWithoutOtpUseCase();
+  final checkResetPhone = MockCheckResetPhoneUseCase();
+  final resetPasswordWithoutOtp = MockResetPasswordWithoutOtpUseCase();
   final logout = MockLogoutUseCase();
   final parentViewModel = MockParentViewModel();
   final childrenViewModel = MockChildrenViewModel();
@@ -55,6 +58,7 @@ class AuthPageHarness {
     AppRoutes.newPassword,
     AppRoutes.home,
     AppRoutes.settings,
+    AppRoutes.contact,
   ];
 
   /// What the pages get from getIt.
@@ -63,6 +67,7 @@ class AuthPageHarness {
     provideResultDummy<AuthSessionEntity>();
     provideResultDummy<PhoneVerificationEntity>();
     provideResultDummy<String>();
+    provideResultDummy<bool>();
     provideResultDummy<void>();
     getIt
       ..registerFactory<AuthViewModel>(
@@ -74,6 +79,9 @@ class AuthPageHarness {
           completeRegister,
           resetPassword,
           changePassword,
+          registerWithoutOtp,
+          checkResetPhone,
+          resetPasswordWithoutOtp,
         ),
       )
       ..registerSingleton<LogoutUseCase>(logout);

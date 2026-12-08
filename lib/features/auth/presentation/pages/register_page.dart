@@ -12,13 +12,19 @@ import 'package:al_mahhaba_school/config/routes/app_routes.dart';
 import 'package:al_mahhaba_school/config/theme/app_colors.dart';
 import 'package:al_mahhaba_school/core/base/base_state.dart';
 import 'package:al_mahhaba_school/core/constants/app_assets.dart';
+import 'package:al_mahhaba_school/core/error/app_exception.dart';
 import 'package:al_mahhaba_school/core/extensions/context_extensions.dart';
 import 'package:al_mahhaba_school/core/widgets/app_back_button.dart';
 import 'package:al_mahhaba_school/core/widgets/scrollable_fill.dart';
+import 'package:al_mahhaba_school/features/auth/domain/auth_error_codes.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/extensions/auth_field_errors.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/view_model/auth_event.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/view_model/auth_state.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/view_model/auth_view_model.dart';
+import 'package:al_mahhaba_school/features/auth/presentation/view_model/parent_event.dart';
+import 'package:al_mahhaba_school/features/auth/presentation/view_model/parent_view_model.dart';
+import 'package:al_mahhaba_school/features/children/presentation/view_model/children_event.dart';
+import 'package:al_mahhaba_school/features/children/presentation/view_model/children_view_model.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/widgets/prompt_link.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/widgets/register_form.dart';
 
@@ -120,6 +126,17 @@ class _RegisterBody extends StatelessWidget {
           context.push(AppRoutes.otp, extra: eligible);
           return;
         }
+        // Signed up without a code, and signed in: as after Log in.
+        if (state.data is SignedUp) {
+          context.read<ParentViewModel>().doAction(
+            const ShowSavedParentEvent(),
+          );
+          context.read<ChildrenViewModel>().doAction(
+            const ShowSavedChildrenEvent(),
+          );
+          context.go(AppRoutes.home);
+          return;
+        }
 
         // TODO: a "contact the school" sheet (school_contact) for
         // registration_not_eligible — its message shows here for now.
@@ -130,6 +147,12 @@ class _RegisterBody extends StatelessWidget {
               : exception.localizedMessage(context),
           isError: true,
         );
+        // Signed up already (said when signing up without a code): Log in.
+        if (exception case ServerException(
+          code: AuthErrorCodes.alreadyRegistered,
+        )) {
+          context.go(AppRoutes.login);
+        }
       },
       builder: (context, state) => RegisterForm(
         isSending: state.state == StateType.loading,

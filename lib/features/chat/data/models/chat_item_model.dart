@@ -25,6 +25,8 @@ class ChatItemModel extends ChatItemEntity {
     required super.isDeleted,
     required super.canReply,
     super.link,
+    super.isAutomated,
+    super.automatedNote,
   });
 
   /// { "key": "message:42", "kind": "message", "sender": "parent",
@@ -33,9 +35,13 @@ class ChatItemModel extends ChatItemEntity {
   ///   "children": [ …child… ], "title": null, "text": "…",
   ///   "attachments": [ …attachment… ], "reply_to": { … }, "is_read": true,
   ///   "edited": false, "deleted": false, "can_reply": false,
-  ///   "related": null }
+  ///   "related": null, "is_automated": false, "automated_note": null }
   factory ChatItemModel.fromJson(Map<String, dynamic> json) {
     final title = jsonText(json['title']);
+    final isAutomated = jsonBool(json['is_automated']) ?? false;
+    final automatedNote = jsonText(json['automated_note']);
+    // As written: line breaks kept.
+    final text = (json['text'] as String? ?? '').trim();
 
     return ChatItemModel(
       key: json['key'] as String? ?? '',
@@ -59,8 +65,7 @@ class ChatItemModel extends ChatItemEntity {
           ChatChildModel.fromJson(child),
       ],
       title: title.isEmpty ? null : title,
-      // As written: line breaks kept.
-      text: (json['text'] as String? ?? '').trim(),
+      text: text,
       attachments: [
         for (final attachment in jsonObjects(json['attachments']))
           ChatAttachmentModel.fromJson(attachment),
@@ -76,9 +81,18 @@ class ChatItemModel extends ChatItemEntity {
       isDeleted: json['deleted'] as bool? ?? false,
       canReply: json['can_reply'] as bool? ?? false,
       link: switch (json['related']) {
-        final Map<String, dynamic> related => ChatLinkModel.fromJson(related),
+        final Map<String, dynamic> related => ChatLinkModel.fromJson(
+          related,
+          title: title,
+          text: text,
+        ),
         _ => null,
       },
+      isAutomated: isAutomated,
+      // Only with an automated item.
+      automatedNote: isAutomated && automatedNote.isNotEmpty
+          ? automatedNote
+          : null,
     );
   }
 }

@@ -9,6 +9,7 @@ class AppVersionModel extends AppVersionEntity {
     super.minimumSupportedVersion,
     super.message,
     super.storeUrl,
+    super.currentVersion,
   });
 
   /// The `data` of `GET v1/parent/app-version`:
@@ -38,6 +39,7 @@ class AppVersionModel extends AppVersionEntity {
         minimumSupportedVersion: entity.minimumSupportedVersion,
         message: entity.message,
         storeUrl: entity.storeUrl,
+        currentVersion: entity.currentVersion,
       );
 
   /// As the API sends it, to keep on the phone.
@@ -58,5 +60,17 @@ class AppVersionModel extends AppVersionEntity {
     minimumSupportedVersion: minimumSupportedVersion,
     message: message,
     storeUrl: url,
+    currentVersion: currentVersion,
+  );
+
+  /// These, for the app at [version] (the installed one).
+  AppVersionModel withCurrentVersion(String version) => AppVersionModel(
+    updateAvailable: updateAvailable,
+    forceUpdate: forceUpdate,
+    latestVersion: latestVersion,
+    minimumSupportedVersion: minimumSupportedVersion,
+    message: message,
+    storeUrl: storeUrl,
+    currentVersion: version,
   );
 }

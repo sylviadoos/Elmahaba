@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:al_mahhaba_school/config/theme/app_colors.dart';
 import 'package:al_mahhaba_school/features/app_version/presentation/bloc/app_version_bloc.dart';
 import 'package:al_mahhaba_school/features/app_version/presentation/bloc/app_version_intent.dart';
 import 'package:al_mahhaba_school/features/app_version/presentation/bloc/app_version_state.dart';
 import 'package:al_mahhaba_school/features/app_version/presentation/widgets/forced_update_view.dart';
-import 'package:al_mahhaba_school/features/app_version/presentation/widgets/update_dialog.dart';
+import 'package:al_mahhaba_school/features/app_version/presentation/widgets/update_sheet.dart';
 
 /// Opens a store page; the default opens it in the store app.
 typedef OpenStore = Future<void> Function(String url);
@@ -16,11 +16,11 @@ typedef OpenStore = Future<void> Function(String url);
 /// asks the school about the installed version as the app opens and on
 /// coming back to it, and shows what it says.
 ///
-/// - Forced: the update card **instead of** the app. Nothing under it is
+/// - Forced: the update screen **instead of** the app. Nothing under it is
 ///   there to reach, so nothing closes it — not a tap beside it, not back
 ///   (which leaves the app). Back from the store without updating, it's
 ///   still there; only the updated app opens without it.
-/// - Optional: the card over the app, with "Later".
+/// - Optional: the sheet over the app, with "Later" (or a tap beside it).
 /// - Nothing, or the school not answering: the app as usual.
 class UpdateGate extends StatefulWidget {
   const UpdateGate({super.key, required this.child, this.openStore});
@@ -69,6 +69,9 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
     context.read<AppVersionBloc>().add(const CheckAppVersionIntent());
   }
 
+  void _later() =>
+      context.read<AppVersionBloc>().add(const PostponeUpdateIntent());
+
   Future<void> _openStore(String url) =>
       (widget.openStore ?? _launchStore)(url);
 
@@ -99,23 +102,14 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
           children: [
             widget.child,
             if (state case OptionalUpdateState(:final update)) ...[
-              // Only "Later" closes it, not a tap beside it.
-              const ModalBarrier(dismissible: false, color: Colors.black54),
-              Material(
-                type: MaterialType.transparency,
-                child: SafeArea(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.all(24.r),
-                      child: UpdateDialog(
-                        update: update,
-                        onUpdate: () => _openStore(update.storeUrl),
-                        onLater: () => context.read<AppVersionBloc>().add(
-                          const PostponeUpdateIntent(),
-                        ),
-                      ),
-                    ),
-                  ),
+              // A tap beside it is "Later", as the button is.
+              ModalBarrier(color: AppColors.scrim, onDismiss: _later),
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: UpdateSheet(
+                  update: update,
+                  onUpdate: () => _openStore(update.storeUrl),
+                  onLater: _later,
                 ),
               ),
             ],

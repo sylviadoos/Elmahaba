@@ -207,7 +207,7 @@ class _NewExcuseViewState extends State<_NewExcuseView> {
                       const AppBackButton(fallbackRoute: AppRoutes.attendance),
                       Expanded(
                         child: Text(
-                          l10n.medicalExcuse,
+                          l10n.submitExcuses,
                           style: textTheme.headlineMedium?.copyWith(
                             fontSize: 24.sp,
                             height: 1.25,

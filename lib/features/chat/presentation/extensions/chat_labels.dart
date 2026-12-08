@@ -64,11 +64,11 @@ extension ChatItemDisplay on ChatItemEntity {
       .map((child) => child.firstName(context))
       .join(context.isRtl ? '، ' : ', ');
 
-  /// e.g. "10:15".
+  /// e.g. "10:15 AM", "10:15 م": 12-hour, as on the school portal.
   String timeLabel(BuildContext context) => sentAt == null
       ? ''
       : _dateFormat(
-          'Hm',
+          'h:mm a',
           Localizations.localeOf(context).toString(),
         ).format(sentAt!);
 
@@ -109,6 +109,7 @@ extension ChatScreenLabel on ChatScreen {
     final l10n = context.l10n;
     return switch (this) {
       ChatScreen.attendance => l10n.viewAttendance,
+      ChatScreen.absence => l10n.submitExcuse,
       ChatScreen.excuse => l10n.viewExcuse,
       ChatScreen.results => l10n.viewResults,
       ChatScreen.fees => l10n.viewFees,

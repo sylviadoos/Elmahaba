@@ -1,2 +1,4 @@
 /* Name under the app icon (Arabic). */
 CFBundleDisplayName = "مدارس المحبة";
+/* Why the app lock asks for Face ID (Arabic). */
+NSFaceIDUsageDescription = "يُستخدم Face ID لفتح التطبيق عند تفعيل قفله من الإعدادات.";

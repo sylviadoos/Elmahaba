@@ -11,6 +11,7 @@ class AppVersionEntity extends Equatable {
     this.minimumSupportedVersion = '',
     this.message = '',
     this.storeUrl = '',
+    this.currentVersion = '',
   });
 
   /// Nothing to install.
@@ -34,6 +35,9 @@ class AppVersionEntity extends Equatable {
   /// The store page for this phone (Google Play or the App Store).
   final String storeUrl;
 
+  /// The version installed on this phone, e.g. "1.0.2"; empty when unknown.
+  final String currentVersion;
+
   @override
   List<Object?> get props => [
     updateAvailable,
@@ -42,5 +46,6 @@ class AppVersionEntity extends Equatable {
     minimumSupportedVersion,
     message,
     storeUrl,
+    currentVersion,
   ];
 }

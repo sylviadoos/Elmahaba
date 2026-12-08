@@ -78,12 +78,12 @@ extension ComplaintDates on DateTime {
     Localizations.localeOf(context).toString(),
   ).format(this);
 
-  /// e.g. "3 Nov 2026, 09:15".
+  /// e.g. "3 Nov 2026, 9:15 AM": 12-hour, as on the school portal.
   String dateTimeLabel(BuildContext context) {
     final locale = Localizations.localeOf(context).toString();
     final comma = locale.startsWith(AppConstants.arKey) ? '،' : ',';
     return '${DateFormat('d MMM y', locale).format(this)}$comma '
-        '${DateFormat.Hm(locale).format(this)}';
+        '${DateFormat('h:mm a', locale).format(this)}';
   }
 }
 

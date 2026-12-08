@@ -13,6 +13,8 @@ import 'package:al_mahhaba_school/core/app_settings/locale_theme_state.dart';
 import 'package:al_mahhaba_school/core/network/child_not_available_notifier.dart';
 import 'package:al_mahhaba_school/core/network/session_ended_notifier.dart';
 import 'package:al_mahhaba_school/core/widgets/screen_util_scope.dart';
+import 'package:al_mahhaba_school/features/app_lock/presentation/bloc/app_lock_bloc.dart';
+import 'package:al_mahhaba_school/features/app_lock/presentation/widgets/app_lock_gate.dart';
 import 'package:al_mahhaba_school/features/app_status/presentation/bloc/app_status_bloc.dart';
 import 'package:al_mahhaba_school/features/app_status/presentation/widgets/app_status_refresher.dart';
 import 'package:al_mahhaba_school/features/app_version/presentation/bloc/app_version_bloc.dart';
@@ -50,6 +52,8 @@ class AlMahhabaApp extends StatelessWidget {
           // Whether the installed version must or can be updated, asked as
           // the app opens (see `UpdateGate`).
           BlocProvider(create: (_) => getIt<AppVersionBloc>()),
+          // The app lock (see `AppLockGate`), and its switch in Settings.
+          BlocProvider(create: (_) => getIt<AppLockBloc>()),
         ],
         // Recorded sessions go by the parent signed in (their id, nothing
         // personal); logging out starts a new one.
@@ -82,16 +86,20 @@ class AlMahhabaApp extends StatelessWidget {
                       supportedLocales: AppLocalizations.supportedLocales,
                       routerConfig: appRouter,
                       // Over every page: an update the school forces holds
-                      // the whole app back until it's installed; a session
-                      // the server stopped taking, until the parent logs
-                      // out. And a child the school withdrew, shown so.
+                      // the whole app back until it's installed; the app
+                      // lock, until the parent unlocks it; a session the
+                      // server stopped taking, until the parent logs out.
+                      // And a child the school withdrew, shown so.
                       builder: (context, child) => UpdateGate(
-                        child: SessionEndedGate(
-                          sessionEnded: getIt<SessionEndedNotifier>(),
+                        child: AppLockGate(
                           router: appRouter,
-                          child: ChildNotAvailableListener(
-                            notifier: getIt<ChildNotAvailableNotifier>(),
-                            child: DevicePreview.appBuilder(context, child),
+                          child: SessionEndedGate(
+                            sessionEnded: getIt<SessionEndedNotifier>(),
+                            router: appRouter,
+                            child: ChildNotAvailableListener(
+                              notifier: getIt<ChildNotAvailableNotifier>(),
+                              child: DevicePreview.appBuilder(context, child),
+                            ),
                           ),
                         ),
                       ),

@@ -2,6 +2,8 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- The school APIs and the payment page; debug/profile add it on their own. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- The app lock: fingerprint, face, or the phone's own screen lock. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <!-- open_filex asks for these, but only for files outside the app: the
          complaint files it opens are saved in the app's own cache. Play
          restricts the media ones to apps that need the whole gallery. -->

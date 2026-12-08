@@ -57,6 +57,7 @@ import 'package:al_mahhaba_school/features/about/presentation/pages/about_page.d
 import 'package:al_mahhaba_school/features/contact/presentation/pages/contact_message_page.dart';
 import 'package:al_mahhaba_school/features/contact/presentation/pages/contact_page.dart';
 import 'package:al_mahhaba_school/features/excuses/presentation/excuse_args.dart';
+import 'package:al_mahhaba_school/features/excuses/presentation/pages/absence_excuse_page.dart';
 import 'package:al_mahhaba_school/features/excuses/presentation/pages/excuse_details_page.dart';
 import 'package:al_mahhaba_school/features/excuses/presentation/pages/new_excuse_page.dart';
 import 'package:al_mahhaba_school/features/explore/presentation/pages/explore_page.dart';
@@ -96,6 +97,7 @@ const Set<String> _parentRoutes = {
   AppRoutes.newComplaint,
   AppRoutes.complaintDetails,
   AppRoutes.newExcuse,
+  AppRoutes.absenceExcuse,
   AppRoutes.excuseDetails,
 };
 
@@ -180,13 +182,14 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.newPassword,
-      // Needs the number and its proof from the code page; opened any other
-      // way, start again.
-      redirect: (context, state) => state.extra is (String, PhoneProofEntity)
+      // Needs the number and its proof from the code page — or no proof, for
+      // a number that gets no code (the national ID is asked instead);
+      // opened any other way, start again.
+      redirect: (context, state) => state.extra is (String, PhoneProofEntity?)
           ? null
           : AppRoutes.forgotPassword,
       builder: (context, state) {
-        final (phone, proof) = state.extra! as (String, PhoneProofEntity);
+        final (phone, proof) = state.extra! as (String, PhoneProofEntity?);
         return NewPasswordPage(phone: phone, proof: proof);
       },
     ),
@@ -442,6 +445,16 @@ final GoRouter appRouter = GoRouter(
           state.extra is NewExcuseArgs ? null : AppRoutes.attendance,
       builder: (context, state) =>
           NewExcusePage(args: state.extra! as NewExcuseArgs),
+    ),
+    // An absence in the chat: its excuse, the form or the one sent.
+    _parentPage(
+      path: AppRoutes.absenceExcuse,
+      backGoesHome: false,
+      builder: (context, state) => AbsenceExcusePage(
+        // A bad id is Attendance: no such absence.
+        childId: int.tryParse(state.pathParameters['childId']!) ?? 0,
+        attendanceId: int.tryParse(state.pathParameters['id']!) ?? 0,
+      ),
     ),
     _parentPage(
       path: AppRoutes.excuseDetails,

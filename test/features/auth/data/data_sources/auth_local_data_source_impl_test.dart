@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 
+import 'package:al_mahhaba_school/features/app_version/data/data_sources/app_info_data_source.dart';
 import 'package:al_mahhaba_school/core/constants/app_constants.dart';
 import 'package:al_mahhaba_school/core/notifications/notification_service.dart';
 import 'package:al_mahhaba_school/core/storage/secure_storage.dart';
@@ -28,6 +29,7 @@ import 'auth_local_data_source_impl_test.mocks.dart';
   MockSpec<AndroidDeviceInfo>(),
   MockSpec<IosDeviceInfo>(),
   MockSpec<NotificationService>(),
+  MockSpec<AppInfoDataSource>(),
 ])
 void main() {
   late MockSecureStorage secureStorage;
@@ -35,6 +37,7 @@ void main() {
   late MockSharedPrefHelper prefs;
   late MockDeviceInfoPlugin deviceInfo;
   late MockNotificationService notifications;
+  late MockAppInfoDataSource appInfo;
   late AuthLocalDataSourceImpl dataSource;
 
   setUp(() {
@@ -43,12 +46,14 @@ void main() {
     prefs = MockSharedPrefHelper();
     deviceInfo = MockDeviceInfoPlugin();
     notifications = MockNotificationService();
+    appInfo = MockAppInfoDataSource();
     dataSource = AuthLocalDataSourceImpl(
       secureStorage,
       storage,
       prefs,
       deviceInfo,
       notifications,
+      appInfo,
     );
   });
 
@@ -158,6 +163,7 @@ void main() {
         when(deviceInfo.androidInfo).thenAnswer((_) async => android);
         when(prefs.getString(AppConstants.languageCode)).thenReturn('ar');
         when(notifications.getToken()).thenAnswer((_) async => 'fcm-token');
+        when(appInfo.version()).thenAnswer((_) async => '1.0.3');
 
         final info = await dataSource.clientInfo();
 
@@ -166,9 +172,19 @@ void main() {
           'device_name': 'samsung SM-A515F',
           'platform': 'android',
           'push_token': 'fcm-token',
+          'app_version': '1.0.3',
         });
       },
     );
+
+    test('the version can\'t be read: signs in without it', () async {
+      when(appInfo.version()).thenThrow(Exception('no package info'));
+
+      final info = await dataSource.clientInfo();
+
+      expect(info.appVersion, isNull);
+      expect(info.toJson(), isNot(contains('app_version')));
+    });
 
     test('no push token: signs in without one', () async {
       when(notifications.getToken()).thenAnswer((_) async => null);

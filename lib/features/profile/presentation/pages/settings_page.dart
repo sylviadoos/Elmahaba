@@ -18,6 +18,7 @@ import 'package:al_mahhaba_school/core/error/app_exception.dart';
 import 'package:al_mahhaba_school/core/extensions/context_extensions.dart';
 import 'package:al_mahhaba_school/core/widgets/confirm_dialog.dart';
 import 'package:al_mahhaba_school/core/widgets/segmented_control.dart';
+import 'package:al_mahhaba_school/features/app_lock/presentation/widgets/app_lock_settings_row.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/extensions/log_out.dart';
 import 'package:al_mahhaba_school/features/auth/presentation/extensions/parent_context.dart';
 import 'package:al_mahhaba_school/features/children/presentation/extensions/children_context.dart';
@@ -233,6 +234,7 @@ class _SettingsViewState extends State<_SettingsView> {
                             label: l10n.changePassword,
                             onTap: () => context.push(AppRoutes.changePassword),
                           ),
+                          const AppLockSettingsRow(),
                           SettingsRow(
                             icon: AppIcons.phone,
                             label: l10n.contactTheSchool,

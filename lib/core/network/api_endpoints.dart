@@ -25,6 +25,14 @@ abstract final class ApiEndpoints {
   static const String registerComplete = 'mobile/register/complete';
   static const String forgotPassword = 'mobile/forgot-password';
 
+  /// POST: the numbers the school's SMS doesn't reach (011…) — signing
+  /// up, and setting a new password with the parent's national ID.
+  static const String registerWithoutOtp = 'mobile/register/without-otp';
+  static const String forgotPasswordCheckPhone =
+      'mobile/forgot-password/check-phone';
+  static const String forgotPasswordWithoutOtp =
+      'mobile/forgot-password/without-otp';
+
   /// POST: the school texts a code (SMS Misr) — when Firebase can't.
   static const String otpRequest = 'v1/parent/auth/otp/request';
 

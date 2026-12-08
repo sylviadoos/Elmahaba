@@ -1035,7 +1035,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get medicalExcuse => 'عذر طبي';
 
   @override
+  String get viewAbsence => 'عرض الغياب';
+
+  @override
   String get submitExcuse => 'تقديم عذر';
+
+  @override
+  String get submitExcuses => 'تقديم أعذار';
 
   @override
   String get viewExcuse => 'عرض العذر';
@@ -1043,11 +1049,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String excuseStatusLine(String status) {
     return 'عذر طبي · $status';
-  }
-
-  @override
-  String excuseSubmitBy(String date) {
-    return 'العذر حتى $date';
   }
 
   @override
@@ -1065,11 +1066,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String excuseForAbsence(String date) {
     return 'عن غياب يوم $date';
-  }
-
-  @override
-  String excuseSubmitUntil(String date) {
-    return 'يمكنك تقديمه حتى $date.';
   }
 
   @override
@@ -1414,6 +1410,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateLater => 'لاحقًا';
+
+  @override
+  String get chatAutomated => 'رسالة تلقائية';
+
+  @override
+  String get chatAutomatedNote =>
+      'رسالة آلية من النظام، وليست ردًا على رسائلك.';
+
+  @override
+  String get updateToContinue => 'حدّث التطبيق للمتابعة';
+
+  @override
+  String get updateNowFull => 'تحديث الآن';
+
+  @override
+  String get yourVersion => 'إصدارك';
+
+  @override
+  String get newVersion => 'الإصدار الجديد';
+
+  @override
+  String updateOpensStore(String store) {
+    return 'سيتم فتح $store لتنزيل التحديث';
+  }
+
+  @override
+  String newVersionBadge(String version) {
+    return 'NEW · v$version';
+  }
 
   @override
   String homeworkCount(int count) {
@@ -1893,4 +1918,46 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get invalidPhoneNumber =>
       'رقم الموبايل غير صحيح. راجعه وحاول مرة أخرى.';
+
+  @override
+  String get appLock => 'الدخول بالبصمة';
+
+  @override
+  String get appLockedTitle => 'التطبيق مقفل';
+
+  @override
+  String get appLockedMessage =>
+      'افتحه ببصمتك، أو بقفل الموبايل (النقش أو الرقم السري).';
+
+  @override
+  String appLockHello(String name) {
+    return 'أهلاً، $name';
+  }
+
+  @override
+  String get unlockApp => 'فتح التطبيق';
+
+  @override
+  String get unlockAppPromptTitle => 'فتح مدارس المحبة';
+
+  @override
+  String get unlockAppPromptReason => 'استخدم بصمتك أو قفل الموبايل';
+
+  @override
+  String get appLockTryLater =>
+      'محاولات كثيرة. افتحه بالنقش أو الرقم السري، أو حاول بعد قليل.';
+
+  @override
+  String get appLockNoScreenLock =>
+      'فعّل قفل الشاشة على موبايلك أولاً: بصمة أو نقش أو رقم سري.';
+
+  @override
+  String get parentNationalId => 'الرقم القومي لولي الأمر';
+
+  @override
+  String get parentNationalIdNote => 'رقمك القومي كما هو مسجل في المدرسة.';
+
+  @override
+  String get nationalIdResetSubtitle =>
+      'اكتب رقمك القومي، ثم اختر كلمة مرور جديدة.';
 }
